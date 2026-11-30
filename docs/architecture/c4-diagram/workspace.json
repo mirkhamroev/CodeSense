@@ -1,0 +1,1876 @@
+{
+  "configuration" : { },
+  "description" : "C4 model for AI-APP-06: code-aware RAG, sandbox-verified PR review, human approval, voice walkthroughs",
+  "documentation" : { },
+  "id" : 0,
+  "model" : {
+    "people" : [ {
+      "description" : "Submits PRs/diffs, inspects sandbox-verified findings, approves or rejects patches, asks questions by chat or voice.",
+      "id" : "1",
+      "name" : "Developer",
+      "properties" : {
+        "structurizr.dsl.identifier" : "developer"
+      },
+      "relationships" : [ {
+        "description" : "Submits PRs, reviews findings, approves patches, asks questions",
+        "destinationId" : "6",
+        "id" : "47",
+        "sourceId" : "1",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Uses",
+        "destinationId" : "8",
+        "id" : "52",
+        "sourceId" : "1",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Connects repositories and uploads coding standards, ADRs and security checklists.",
+      "id" : "2",
+      "name" : "Team Lead",
+      "properties" : {
+        "structurizr.dsl.identifier" : "teamLead"
+      },
+      "relationships" : [ {
+        "description" : "Connects repositories, uploads standards",
+        "destinationId" : "6",
+        "id" : "46",
+        "sourceId" : "2",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Uses",
+        "destinationId" : "8",
+        "id" : "51",
+        "sourceId" : "2",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      } ],
+      "tags" : "Element,Person"
+    } ],
+    "softwareSystems" : [ {
+      "description" : "GitHub / GitLab repositories and approved exports.",
+      "documentation" : { },
+      "id" : "3",
+      "name" : "Git Hosting",
+      "properties" : {
+        "structurizr.dsl.identifier" : "gitProvider"
+      },
+      "tags" : "Element,Software System,External"
+    }, {
+      "description" : "Hosted reasoning and embedding APIs. Local providers are an alternative deployment profile.",
+      "documentation" : { },
+      "id" : "4",
+      "name" : "Hosted LLM and Embedding Provider",
+      "properties" : {
+        "structurizr.dsl.identifier" : "llmProvider"
+      },
+      "tags" : "Element,Software System,External"
+    }, {
+      "description" : "Hosted STT and TTS APIs. Local speech engines are an alternative deployment profile.",
+      "documentation" : { },
+      "id" : "5",
+      "name" : "Hosted Speech Services",
+      "properties" : {
+        "structurizr.dsl.identifier" : "speechProvider"
+      },
+      "tags" : "Element,Software System,External"
+    }, {
+      "containers" : [ {
+        "description" : "Single entry point. TLS termination, routes API and voice-message requests, and serves the SPA assets and signed audio reads.",
+        "documentation" : { },
+        "id" : "7",
+        "name" : "Reverse Proxy",
+        "properties" : {
+          "structurizr.dsl.identifier" : "proxy"
+        },
+        "relationships" : [ {
+          "description" : "Routes /api",
+          "destinationId" : "9",
+          "id" : "54",
+          "sourceId" : "7",
+          "tags" : "Relationship",
+          "technology" : "HTTP"
+        }, {
+          "description" : "Routes /voice requests",
+          "destinationId" : "35",
+          "id" : "55",
+          "sourceId" : "7",
+          "tags" : "Relationship",
+          "technology" : "HTTP"
+        }, {
+          "description" : "Routes signed briefing and export downloads",
+          "destinationId" : "44",
+          "id" : "56",
+          "sourceId" : "7",
+          "tags" : "Relationship",
+          "technology" : "HTTP"
+        }, {
+          "description" : "Forwards API requests",
+          "destinationId" : "10",
+          "id" : "86",
+          "sourceId" : "7",
+          "tags" : "Relationship",
+          "technology" : "HTTP"
+        }, {
+          "description" : "Forwards voice-message request",
+          "destinationId" : "36",
+          "id" : "140",
+          "sourceId" : "7",
+          "tags" : "Relationship",
+          "technology" : "HTTP"
+        } ],
+        "tags" : "Element,Container,Proxy",
+        "technology" : "Nginx"
+      }, {
+        "description" : "File tree, side-by-side diff viewer, inline findings with severity and citations, sandbox logs, approval controls, chat and voice panel, audio player.",
+        "documentation" : { },
+        "id" : "8",
+        "name" : "Web App",
+        "properties" : {
+          "structurizr.dsl.identifier" : "web"
+        },
+        "relationships" : [ {
+          "description" : "HTTP requests, voice messages and signed audio reads",
+          "destinationId" : "7",
+          "id" : "53",
+          "sourceId" : "8",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Element,Container,Web Browser",
+        "technology" : "React, TypeScript, Monaco Editor, WaveSurfer.js, TanStack Query"
+      }, {
+        "components" : [ {
+          "description" : "Validates identity and enforces user/project authorization on every repository, diff, document and audio resource.",
+          "documentation" : { },
+          "id" : "10",
+          "name" : "Auth and Authorization Guard",
+          "properties" : {
+            "structurizr.dsl.identifier" : "authGuard"
+          },
+          "relationships" : [ {
+            "description" : "Authorized requests",
+            "destinationId" : "11",
+            "id" : "87",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Authorized requests",
+            "destinationId" : "12",
+            "id" : "88",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Authorized requests",
+            "destinationId" : "13",
+            "id" : "89",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Authorized requests",
+            "destinationId" : "14",
+            "id" : "90",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Authorized requests",
+            "destinationId" : "15",
+            "id" : "91",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Authorized requests",
+            "destinationId" : "16",
+            "id" : "92",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "FastAPI dependency"
+        }, {
+          "description" : "Connect repositories or upload archives; trigger (re)indexing of branch/commit snapshots.",
+          "documentation" : { },
+          "id" : "11",
+          "name" : "Repository Controller",
+          "properties" : {
+            "structurizr.dsl.identifier" : "repoCtl"
+          },
+          "relationships" : [ {
+            "description" : "Registers repository or archive source",
+            "destinationId" : "42",
+            "id" : "93",
+            "sourceId" : "11",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          }, {
+            "description" : "Requests indexing",
+            "destinationId" : "19",
+            "id" : "94",
+            "sourceId" : "11",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Stores uploaded archives",
+            "destinationId" : "44",
+            "id" : "95",
+            "sourceId" : "11",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "FastAPI router"
+        }, {
+          "description" : "Upload PDF/Markdown/TXT standards, ADRs and checklists; stores originals in object storage.",
+          "documentation" : { },
+          "id" : "12",
+          "name" : "Standards Controller",
+          "properties" : {
+            "structurizr.dsl.identifier" : "standardsCtl"
+          },
+          "relationships" : [ {
+            "description" : "Stores documents",
+            "destinationId" : "44",
+            "id" : "96",
+            "sourceId" : "12",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          }, {
+            "description" : "Requests standards indexing",
+            "destinationId" : "19",
+            "id" : "97",
+            "sourceId" : "12",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "FastAPI router"
+        }, {
+          "description" : "Submit PR/diff, return findings, history, re-reviews. Pins the head snapshot and published standards. Deduplicates by project, repository, base, head and configuration hash including standards.",
+          "documentation" : { },
+          "id" : "13",
+          "name" : "Review Controller",
+          "properties" : {
+            "structurizr.dsl.identifier" : "reviewCtl"
+          },
+          "relationships" : [ {
+            "description" : "Idempotent review lookup/creation; reads findings",
+            "destinationId" : "42",
+            "id" : "98",
+            "sourceId" : "13",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          }, {
+            "description" : "Authorizes signed approved export downloads",
+            "destinationId" : "44",
+            "id" : "99",
+            "sourceId" : "13",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          }, {
+            "description" : "Requests review run",
+            "destinationId" : "19",
+            "id" : "100",
+            "sourceId" : "13",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "FastAPI router"
+        }, {
+          "description" : "Records explicit approve/reject decisions durably, then requests graph resume.",
+          "documentation" : { },
+          "id" : "14",
+          "name" : "Approval Controller",
+          "properties" : {
+            "structurizr.dsl.identifier" : "approvalCtl"
+          },
+          "relationships" : [ {
+            "description" : "Atomically persists decision, audit and outbox events",
+            "destinationId" : "42",
+            "id" : "101",
+            "sourceId" : "14",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "FastAPI router"
+        }, {
+          "description" : "Authorizes audio access and issues short-lived read URLs.",
+          "documentation" : { },
+          "id" : "15",
+          "name" : "Audio Controller",
+          "properties" : {
+            "structurizr.dsl.identifier" : "audioCtl"
+          },
+          "relationships" : [ {
+            "description" : "Creates short-lived read URL",
+            "destinationId" : "44",
+            "id" : "104",
+            "sourceId" : "15",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "FastAPI router"
+        }, {
+          "description" : "Authorizes text questions and returns grounded answers.",
+          "documentation" : { },
+          "id" : "16",
+          "name" : "Chat Controller",
+          "properties" : {
+            "structurizr.dsl.identifier" : "chatCtl"
+          },
+          "relationships" : [ {
+            "description" : "Requests grounded answer",
+            "destinationId" : "17",
+            "id" : "105",
+            "sourceId" : "16",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "FastAPI router"
+        }, {
+          "description" : "Shared library for guarded retrieval and grounded answer generation, used in API and Voice Service.",
+          "documentation" : { },
+          "id" : "17",
+          "name" : "Q&A Module",
+          "properties" : {
+            "structurizr.dsl.identifier" : "apiQa"
+          },
+          "relationships" : [ {
+            "description" : "Reads authorized review and keyword context",
+            "destinationId" : "42",
+            "id" : "106",
+            "sourceId" : "17",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          }, {
+            "description" : "Retrieves relevant context",
+            "destinationId" : "43",
+            "id" : "107",
+            "sourceId" : "17",
+            "tags" : "Relationship",
+            "technology" : "gRPC / HTTP"
+          }, {
+            "description" : "Generates grounded answer from guarded input",
+            "destinationId" : "4",
+            "id" : "108",
+            "sourceId" : "17",
+            "tags" : "Relationship",
+            "technology" : "HTTPS"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Python library"
+        }, {
+          "description" : "Polls committed approval events and publishes resume and approved export jobs with stable IDs.",
+          "documentation" : { },
+          "id" : "18",
+          "name" : "Approval Outbox Publisher",
+          "properties" : {
+            "structurizr.dsl.identifier" : "outboxPublisher"
+          },
+          "relationships" : [ {
+            "description" : "Reads committed approval outbox and records publication",
+            "destinationId" : "42",
+            "id" : "102",
+            "sourceId" : "18",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          }, {
+            "description" : "Publishes resume and approved export events",
+            "destinationId" : "45",
+            "id" : "103",
+            "sourceId" : "18",
+            "tags" : "Relationship",
+            "technology" : "Redis protocol"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Background publisher"
+        }, {
+          "description" : "Enqueues index and review jobs on the broker.",
+          "documentation" : { },
+          "id" : "19",
+          "name" : "Job Dispatcher",
+          "properties" : {
+            "structurizr.dsl.identifier" : "dispatcher"
+          },
+          "relationships" : [ {
+            "description" : "Publishes jobs",
+            "destinationId" : "45",
+            "id" : "109",
+            "sourceId" : "19",
+            "tags" : "Relationship",
+            "technology" : "Redis protocol"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Celery client"
+        } ],
+        "description" : "REST API: authN/authZ, repositories, standards, reviews, approvals, audio access. Never executes repository code.",
+        "documentation" : { },
+        "id" : "9",
+        "name" : "API Server",
+        "properties" : {
+          "structurizr.dsl.identifier" : "api"
+        },
+        "relationships" : [ {
+          "description" : "Reads/writes metadata and approval decisions",
+          "destinationId" : "42",
+          "id" : "57",
+          "sourceId" : "9",
+          "tags" : "Relationship",
+          "technology" : "SQL"
+        }, {
+          "description" : "Publishes index and review jobs plus outbox-backed resume and approved export jobs",
+          "destinationId" : "45",
+          "id" : "58",
+          "sourceId" : "9",
+          "tags" : "Relationship",
+          "technology" : "Redis protocol"
+        }, {
+          "description" : "Stores uploads and authorizes signed briefing and export downloads",
+          "destinationId" : "44",
+          "id" : "59",
+          "sourceId" : "9",
+          "tags" : "Relationship",
+          "technology" : "S3 API"
+        }, {
+          "description" : "Retrieves context for text Q&A",
+          "destinationId" : "43",
+          "id" : "60",
+          "sourceId" : "9",
+          "tags" : "Relationship",
+          "technology" : "gRPC / HTTP"
+        }, {
+          "description" : "Generates grounded text answers",
+          "destinationId" : "4",
+          "id" : "61",
+          "sourceId" : "9",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Element,Container,Service",
+        "technology" : "Python, FastAPI, Pydantic, SQLAlchemy"
+      }, {
+        "components" : [ {
+          "description" : "Consumes indexing jobs and coordinates snapshots and indexing.",
+          "documentation" : { },
+          "id" : "21",
+          "name" : "Index Job Consumer",
+          "properties" : {
+            "structurizr.dsl.identifier" : "indexConsumer"
+          },
+          "relationships" : [ {
+            "description" : "Consumes indexing jobs",
+            "destinationId" : "45",
+            "id" : "130",
+            "sourceId" : "21",
+            "tags" : "Relationship",
+            "technology" : "Redis protocol"
+          }, {
+            "description" : "Requests snapshot",
+            "destinationId" : "22",
+            "id" : "131",
+            "sourceId" : "21",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Requests parsing",
+            "destinationId" : "23",
+            "id" : "132",
+            "sourceId" : "21",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Requests incremental update",
+            "destinationId" : "24",
+            "id" : "133",
+            "sourceId" : "21",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Celery task"
+        }, {
+          "description" : "Fetches Git or uploaded archives and stores immutable commit snapshots.",
+          "documentation" : { },
+          "id" : "22",
+          "name" : "Snapshot Manager",
+          "properties" : {
+            "structurizr.dsl.identifier" : "snapshotter"
+          },
+          "relationships" : [ {
+            "description" : "Fetches repository",
+            "destinationId" : "3",
+            "id" : "134",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "HTTPS / Git"
+          }, {
+            "description" : "Reads archives and stores immutable snapshots",
+            "destinationId" : "44",
+            "id" : "135",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Python"
+        }, {
+          "description" : "Parses code and standards into symbol-aware or section-aware chunks.",
+          "documentation" : { },
+          "id" : "23",
+          "name" : "Parser and Chunker",
+          "properties" : {
+            "structurizr.dsl.identifier" : "parser"
+          },
+          "relationships" : [ {
+            "description" : "Reads snapshots and standards",
+            "destinationId" : "44",
+            "id" : "136",
+            "sourceId" : "23",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Tree-sitter, Python"
+        }, {
+          "description" : "Embeds changed chunks and removes stale index entries.",
+          "documentation" : { },
+          "id" : "24",
+          "name" : "Incremental Index Writer",
+          "properties" : {
+            "structurizr.dsl.identifier" : "indexWriter"
+          },
+          "relationships" : [ {
+            "description" : "Reads and writes index metadata",
+            "destinationId" : "42",
+            "id" : "137",
+            "sourceId" : "24",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          }, {
+            "description" : "Updates and removes vectors",
+            "destinationId" : "43",
+            "id" : "138",
+            "sourceId" : "24",
+            "tags" : "Relationship",
+            "technology" : "gRPC / HTTP"
+          }, {
+            "description" : "Requests embeddings",
+            "destinationId" : "4",
+            "id" : "139",
+            "sourceId" : "24",
+            "tags" : "Relationship",
+            "technology" : "HTTPS"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Python"
+        } ],
+        "description" : "Indexes immutable repository snapshots and standards incrementally.",
+        "documentation" : { },
+        "id" : "20",
+        "name" : "Index Worker",
+        "properties" : {
+          "structurizr.dsl.identifier" : "indexWorker"
+        },
+        "relationships" : [ {
+          "description" : "Consumes index jobs",
+          "destinationId" : "45",
+          "id" : "62",
+          "sourceId" : "20",
+          "tags" : "Relationship",
+          "technology" : "Redis protocol"
+        }, {
+          "description" : "Clones/fetches repositories",
+          "destinationId" : "3",
+          "id" : "63",
+          "sourceId" : "20",
+          "tags" : "Relationship",
+          "technology" : "HTTPS / Git"
+        }, {
+          "description" : "Reads archives and standards; stores immutable snapshots",
+          "destinationId" : "44",
+          "id" : "64",
+          "sourceId" : "20",
+          "tags" : "Relationship",
+          "technology" : "S3 API"
+        }, {
+          "description" : "Upserts embeddings for changed files only",
+          "destinationId" : "43",
+          "id" : "65",
+          "sourceId" : "20",
+          "tags" : "Relationship",
+          "technology" : "gRPC / HTTP"
+        }, {
+          "description" : "Writes chunk/symbol metadata and index state",
+          "destinationId" : "42",
+          "id" : "66",
+          "sourceId" : "20",
+          "tags" : "Relationship",
+          "technology" : "SQL"
+        }, {
+          "description" : "Requests embeddings",
+          "destinationId" : "4",
+          "id" : "67",
+          "sourceId" : "20",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Element,Container,Worker",
+        "technology" : "Python, Celery, Tree-sitter, GitPython"
+      }, {
+        "components" : [ {
+          "description" : "Consumes review/resume jobs; starts or resumes a graph run keyed by review ID and commit SHA.",
+          "documentation" : { },
+          "id" : "26",
+          "name" : "Job Consumer",
+          "properties" : {
+            "structurizr.dsl.identifier" : "jobConsumer"
+          },
+          "relationships" : [ {
+            "description" : "Consumes jobs",
+            "destinationId" : "45",
+            "id" : "110",
+            "sourceId" : "26",
+            "tags" : "Relationship",
+            "technology" : "Redis protocol"
+          }, {
+            "description" : "Starts or resumes run",
+            "destinationId" : "30",
+            "id" : "111",
+            "sourceId" : "26",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Celery task"
+        }, {
+          "description" : "Parses changed files and hunks into exact paths and line ranges.",
+          "documentation" : { },
+          "id" : "27",
+          "name" : "Diff Parser",
+          "properties" : {
+            "structurizr.dsl.identifier" : "diffParser"
+          },
+          "tags" : "Element,Component",
+          "technology" : "Python"
+        }, {
+          "description" : "Treats repository text as untrusted data and applies input controls before LLM calls; it cannot guarantee removal of all malicious instructions.",
+          "documentation" : { },
+          "id" : "28",
+          "name" : "Prompt-Injection Guard",
+          "properties" : {
+            "structurizr.dsl.identifier" : "injectionGuard"
+          },
+          "tags" : "Element,Component",
+          "technology" : "Python"
+        }, {
+          "description" : "Semantic search plus symbol/keyword search over callers, schemas, tests and standards, followed by reranking.",
+          "documentation" : { },
+          "id" : "29",
+          "name" : "Hybrid Retriever",
+          "properties" : {
+            "structurizr.dsl.identifier" : "retriever"
+          },
+          "relationships" : [ {
+            "description" : "Semantic search",
+            "destinationId" : "43",
+            "id" : "121",
+            "sourceId" : "29",
+            "tags" : "Relationship",
+            "technology" : "gRPC / HTTP"
+          }, {
+            "description" : "Symbol and keyword search",
+            "destinationId" : "42",
+            "id" : "122",
+            "sourceId" : "29",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Python"
+        }, {
+          "description" : "LangGraph topology with bounded iteration guards, retry boundaries and a human-approval interrupt.",
+          "documentation" : { },
+          "id" : "30",
+          "name" : "Review Graph",
+          "properties" : {
+            "structurizr.dsl.identifier" : "reviewGraph"
+          },
+          "relationships" : [ {
+            "description" : "Parses diff",
+            "destinationId" : "27",
+            "id" : "112",
+            "sourceId" : "30",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Sanitizes untrusted text",
+            "destinationId" : "28",
+            "id" : "113",
+            "sourceId" : "30",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Fetches context",
+            "destinationId" : "29",
+            "id" : "114",
+            "sourceId" : "30",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Analyzes with guarded prompts",
+            "destinationId" : "4",
+            "id" : "115",
+            "sourceId" : "30",
+            "tags" : "Relationship",
+            "technology" : "HTTPS"
+          }, {
+            "description" : "Verifies findings and patches",
+            "destinationId" : "31",
+            "id" : "116",
+            "sourceId" : "30",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Filters and deduplicates",
+            "destinationId" : "32",
+            "id" : "117",
+            "sourceId" : "30",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Saves state at node boundaries",
+            "destinationId" : "33",
+            "id" : "118",
+            "sourceId" : "30",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Requests independent briefing after findings publication",
+            "destinationId" : "34",
+            "id" : "119",
+            "sourceId" : "30",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Updates review status",
+            "destinationId" : "42",
+            "id" : "120",
+            "sourceId" : "30",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "LangGraph"
+        }, {
+          "description" : "Submits verification jobs and persists returned sandbox logs.",
+          "documentation" : { },
+          "id" : "31",
+          "name" : "Sandbox Client",
+          "properties" : {
+            "structurizr.dsl.identifier" : "sandboxClient"
+          },
+          "relationships" : [ {
+            "description" : "Submits runs",
+            "destinationId" : "40",
+            "id" : "123",
+            "sourceId" : "31",
+            "tags" : "Relationship",
+            "technology" : "HTTP"
+          }, {
+            "description" : "Stores returned sandbox logs",
+            "destinationId" : "44",
+            "id" : "124",
+            "sourceId" : "31",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "HTTP client"
+        }, {
+          "description" : "Keeps only findings backed by sandbox evidence or exact standards citations; deduplicates; idempotent upsert.",
+          "documentation" : { },
+          "id" : "32",
+          "name" : "Finding Verifier and Deduper",
+          "properties" : {
+            "structurizr.dsl.identifier" : "verifier"
+          },
+          "relationships" : [ {
+            "description" : "Idempotent upsert of findings",
+            "destinationId" : "42",
+            "id" : "125",
+            "sourceId" : "32",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Python"
+        }, {
+          "description" : "Persists graph state so pending approvals survive restarts.",
+          "documentation" : { },
+          "id" : "33",
+          "name" : "Checkpointer",
+          "properties" : {
+            "structurizr.dsl.identifier" : "checkpointer"
+          },
+          "relationships" : [ {
+            "description" : "Persists checkpoints",
+            "destinationId" : "42",
+            "id" : "126",
+            "sourceId" : "33",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "LangGraph Postgres checkpointer"
+        }, {
+          "description" : "Builds concise spoken PR briefing script, synthesizes audio, stores it.",
+          "documentation" : { },
+          "id" : "34",
+          "name" : "Briefing Generator",
+          "properties" : {
+            "structurizr.dsl.identifier" : "briefingGen"
+          },
+          "relationships" : [ {
+            "description" : "Records briefing availability independently of review status",
+            "destinationId" : "42",
+            "id" : "127",
+            "sourceId" : "34",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          }, {
+            "description" : "Synthesizes audio",
+            "destinationId" : "5",
+            "id" : "128",
+            "sourceId" : "34",
+            "tags" : "Relationship",
+            "technology" : "HTTPS"
+          }, {
+            "description" : "Stores audio",
+            "destinationId" : "44",
+            "id" : "129",
+            "sourceId" : "34",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Python"
+        } ],
+        "description" : "Runs the LangGraph review workflow: diff analysis, hybrid retrieval, sandbox verification, bounded repair loop, false-positive filtering, approval interrupt, spoken briefing generation.",
+        "documentation" : { },
+        "id" : "25",
+        "name" : "Review Worker",
+        "properties" : {
+          "structurizr.dsl.identifier" : "reviewWorker"
+        },
+        "relationships" : [ {
+          "description" : "Consumes review/resume jobs",
+          "destinationId" : "45",
+          "id" : "68",
+          "sourceId" : "25",
+          "tags" : "Relationship",
+          "technology" : "Redis protocol"
+        }, {
+          "description" : "Checkpoints state; writes findings",
+          "destinationId" : "42",
+          "id" : "69",
+          "sourceId" : "25",
+          "tags" : "Relationship",
+          "technology" : "SQL"
+        }, {
+          "description" : "Semantic retrieval",
+          "destinationId" : "43",
+          "id" : "70",
+          "sourceId" : "25",
+          "tags" : "Relationship",
+          "technology" : "gRPC / HTTP"
+        }, {
+          "description" : "Reasoning and rerank calls",
+          "destinationId" : "4",
+          "id" : "71",
+          "sourceId" : "25",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Requests verification runs",
+          "destinationId" : "40",
+          "id" : "72",
+          "sourceId" : "25",
+          "tags" : "Relationship",
+          "technology" : "HTTP (internal network)"
+        }, {
+          "description" : "Stores sandbox logs and audio",
+          "destinationId" : "44",
+          "id" : "73",
+          "sourceId" : "25",
+          "tags" : "Relationship",
+          "technology" : "S3 API"
+        }, {
+          "description" : "Synthesizes briefings",
+          "destinationId" : "5",
+          "id" : "74",
+          "sourceId" : "25",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Element,Container,Worker",
+        "technology" : "Python, Celery, LangGraph"
+      }, {
+        "components" : [ {
+          "description" : "Validates identity and review access for voice messages.",
+          "documentation" : { },
+          "id" : "36",
+          "name" : "Request Authorization",
+          "properties" : {
+            "structurizr.dsl.identifier" : "voiceAuth"
+          },
+          "relationships" : [ {
+            "description" : "Checks review authorization",
+            "destinationId" : "42",
+            "id" : "141",
+            "sourceId" : "36",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          }, {
+            "description" : "Passes authorized message",
+            "destinationId" : "37",
+            "id" : "142",
+            "sourceId" : "36",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "FastAPI"
+        }, {
+          "description" : "Transcribes completed recordings, requests text answers and optionally synthesizes complete audio replies.",
+          "documentation" : { },
+          "id" : "37",
+          "name" : "Voice Message Orchestrator",
+          "properties" : {
+            "structurizr.dsl.identifier" : "voiceSession"
+          },
+          "relationships" : [ {
+            "description" : "Transcribes recording and optionally synthesizes complete reply",
+            "destinationId" : "5",
+            "id" : "143",
+            "sourceId" : "37",
+            "tags" : "Relationship",
+            "technology" : "HTTPS"
+          }, {
+            "description" : "Requests answer for transcript",
+            "destinationId" : "38",
+            "id" : "144",
+            "sourceId" : "37",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Stores transcript and latency metrics",
+            "destinationId" : "42",
+            "id" : "145",
+            "sourceId" : "37",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Python"
+        }, {
+          "description" : "Same shared library as the API: guards untrusted input, retrieves context and generates grounded answers.",
+          "documentation" : { },
+          "id" : "38",
+          "name" : "Q&A Module",
+          "properties" : {
+            "structurizr.dsl.identifier" : "voiceQa"
+          },
+          "relationships" : [ {
+            "description" : "Reads review and keyword context",
+            "destinationId" : "42",
+            "id" : "146",
+            "sourceId" : "38",
+            "tags" : "Relationship",
+            "technology" : "SQL"
+          }, {
+            "description" : "Reads authorized sandbox logs when needed",
+            "destinationId" : "44",
+            "id" : "147",
+            "sourceId" : "38",
+            "tags" : "Relationship",
+            "technology" : "S3 API"
+          }, {
+            "description" : "Retrieves relevant context",
+            "destinationId" : "43",
+            "id" : "148",
+            "sourceId" : "38",
+            "tags" : "Relationship",
+            "technology" : "gRPC / HTTP"
+          }, {
+            "description" : "Generates grounded answer from guarded input",
+            "destinationId" : "4",
+            "id" : "149",
+            "sourceId" : "38",
+            "tags" : "Relationship",
+            "technology" : "HTTPS"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Python library"
+        } ],
+        "description" : "Processes recorded voice questions using STT, shared Q&A and optional TTS; returns complete messages over HTTP.",
+        "documentation" : { },
+        "id" : "35",
+        "name" : "Voice Service",
+        "properties" : {
+          "structurizr.dsl.identifier" : "voice"
+        },
+        "relationships" : [ {
+          "description" : "Transcribes recordings and optionally synthesizes replies",
+          "destinationId" : "5",
+          "id" : "75",
+          "sourceId" : "35",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Generates answers",
+          "destinationId" : "4",
+          "id" : "76",
+          "sourceId" : "35",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Retrieves code and standards context",
+          "destinationId" : "43",
+          "id" : "77",
+          "sourceId" : "35",
+          "tags" : "Relationship",
+          "technology" : "gRPC / HTTP"
+        }, {
+          "description" : "Reads review context; stores transcripts and latency metrics",
+          "destinationId" : "42",
+          "id" : "78",
+          "sourceId" : "35",
+          "tags" : "Relationship",
+          "technology" : "SQL"
+        }, {
+          "description" : "Reads authorized sandbox logs when needed",
+          "destinationId" : "44",
+          "id" : "79",
+          "sourceId" : "35",
+          "tags" : "Relationship",
+          "technology" : "S3 API"
+        } ],
+        "tags" : "Element,Container,Service",
+        "technology" : "Python, FastAPI"
+      }, {
+        "description" : "Produces downloadable approved artifacts for archives. For a linked Git remote, reconciles the stable marker before checking the head and writing. Export status is tracked separately from graph completion.",
+        "documentation" : { },
+        "id" : "39",
+        "name" : "Export Worker",
+        "properties" : {
+          "structurizr.dsl.identifier" : "exportWorker"
+        },
+        "relationships" : [ {
+          "description" : "Stores approved downloadable artifacts",
+          "destinationId" : "44",
+          "id" : "80",
+          "sourceId" : "39",
+          "tags" : "Relationship",
+          "technology" : "S3 API"
+        }, {
+          "description" : "Consumes approved export jobs",
+          "destinationId" : "45",
+          "id" : "81",
+          "sourceId" : "39",
+          "tags" : "Relationship",
+          "technology" : "Redis protocol"
+        }, {
+          "description" : "Checks approval and records export outcome",
+          "destinationId" : "42",
+          "id" : "82",
+          "sourceId" : "39",
+          "tags" : "Relationship",
+          "technology" : "SQL"
+        }, {
+          "description" : "Reconciles prior effect, then checks head for a new approved write",
+          "destinationId" : "3",
+          "id" : "83",
+          "sourceId" : "39",
+          "tags" : "Relationship",
+          "technology" : "HTTPS / Git"
+        } ],
+        "tags" : "Element,Container,Worker",
+        "technology" : "Python, Celery"
+      }, {
+        "description" : "Only service with Docker access. Retrieves the immutable snapshot and starts and cleans up isolated executions.",
+        "documentation" : { },
+        "id" : "40",
+        "name" : "Sandbox Manager",
+        "properties" : {
+          "structurizr.dsl.identifier" : "sandboxMgr"
+        },
+        "relationships" : [ {
+          "description" : "Retrieves immutable snapshot for execution",
+          "destinationId" : "44",
+          "id" : "84",
+          "sourceId" : "40",
+          "tags" : "Relationship",
+          "technology" : "S3 API"
+        }, {
+          "description" : "Starts, limits, monitors and removes isolated execution via Docker",
+          "destinationId" : "41",
+          "id" : "85",
+          "sourceId" : "40",
+          "tags" : "Relationship",
+          "technology" : "Docker SDK"
+        } ],
+        "tags" : "Element,Container,Sandbox",
+        "technology" : "Python, Docker SDK"
+      }, {
+        "description" : "Ephemeral container per run: non-root, read-only repo snapshot, CPU/memory/PID/time limits, no network, no secrets, no host paths. Runs linters, tests and repro checks.",
+        "documentation" : { },
+        "id" : "41",
+        "name" : "Sandbox Runner",
+        "properties" : {
+          "structurizr.dsl.identifier" : "sandboxRunner"
+        },
+        "tags" : "Element,Container,Sandbox",
+        "technology" : "Docker container"
+      }, {
+        "description" : "Users, projects, repositories, commits, chunk/symbol metadata, reviews, findings, patches, approvals, feedback, audio metadata, graph checkpoints, full-text index.",
+        "documentation" : { },
+        "id" : "42",
+        "name" : "PostgreSQL",
+        "properties" : {
+          "structurizr.dsl.identifier" : "db"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "PostgreSQL"
+      }, {
+        "description" : "Chunk embeddings for code and standards, with symbol and commit metadata filters.",
+        "documentation" : { },
+        "id" : "43",
+        "name" : "Vector Store",
+        "properties" : {
+          "structurizr.dsl.identifier" : "vectorDb"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "Qdrant"
+      }, {
+        "description" : "Uploaded archives, immutable repository snapshots, standards, sandbox logs, audio briefings and downloadable approved exports.",
+        "documentation" : { },
+        "id" : "44",
+        "name" : "Object Storage",
+        "properties" : {
+          "structurizr.dsl.identifier" : "objectStore"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "MinIO (S3 API)"
+      }, {
+        "description" : "Job queues for indexing, reviews, graph resume and approved exports.",
+        "documentation" : { },
+        "id" : "45",
+        "name" : "Message Broker",
+        "properties" : {
+          "structurizr.dsl.identifier" : "broker"
+        },
+        "tags" : "Element,Container,Queue",
+        "technology" : "Redis"
+      } ],
+      "description" : "Indexes repositories and team standards, reviews PRs with repository context, verifies findings in an isolated sandbox, requires human approval before export, and supports spoken briefings and voice-message Q&A.",
+      "documentation" : { },
+      "id" : "6",
+      "name" : "AI Code Review Agent",
+      "properties" : {
+        "structurizr.dsl.identifier" : "reviewAgent"
+      },
+      "relationships" : [ {
+        "description" : "Fetches repositories and diffs; exports approved comments, branches, commits",
+        "destinationId" : "3",
+        "id" : "48",
+        "sourceId" : "6",
+        "tags" : "Relationship",
+        "technology" : "HTTPS / Git"
+      }, {
+        "description" : "Embeddings, review reasoning, answers",
+        "destinationId" : "4",
+        "id" : "49",
+        "sourceId" : "6",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      }, {
+        "description" : "Speech-to-text and text-to-speech",
+        "destinationId" : "5",
+        "id" : "50",
+        "sourceId" : "6",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      } ],
+      "tags" : "Element,Software System"
+    } ]
+  },
+  "name" : "AI Code Review Agent",
+  "properties" : {
+    "structurizr.inspection.error" : "26",
+    "structurizr.dsl" : "d29ya3NwYWNlICJBSSBDb2RlIFJldmlldyBBZ2VudCIgIkM0IG1vZGVsIGZvciBBSS1BUFAtMDY6IGNvZGUtYXdhcmUgUkFHLCBzYW5kYm94LXZlcmlmaWVkIFBSIHJldmlldywgaHVtYW4gYXBwcm92YWwsIHZvaWNlIHdhbGt0aHJvdWdocyIgewoKICAgICFpbXBsaWVkUmVsYXRpb25zaGlwcyBmYWxzZQoKICAgIG1vZGVsIHsKCiAgICAgICAgIyAtLS0tLS0tLS0tIFBlb3BsZSAtLS0tLS0tLS0tCiAgICAgICAgZGV2ZWxvcGVyID0gcGVyc29uICJEZXZlbG9wZXIiICJTdWJtaXRzIFBScy9kaWZmcywgaW5zcGVjdHMgc2FuZGJveC12ZXJpZmllZCBmaW5kaW5ncywgYXBwcm92ZXMgb3IgcmVqZWN0cyBwYXRjaGVzLCBhc2tzIHF1ZXN0aW9ucyBieSBjaGF0IG9yIHZvaWNlLiIKICAgICAgICB0ZWFtTGVhZCA9IHBlcnNvbiAiVGVhbSBMZWFkIiAiQ29ubmVjdHMgcmVwb3NpdG9yaWVzIGFuZCB1cGxvYWRzIGNvZGluZyBzdGFuZGFyZHMsIEFEUnMgYW5kIHNlY3VyaXR5IGNoZWNrbGlzdHMuIgoKICAgICAgICAjIC0tLS0tLS0tLS0gRXh0ZXJuYWwgc3lzdGVtcyAtLS0tLS0tLS0tCiAgICAgICAgZ2l0UHJvdmlkZXIgPSBzb2Z0d2FyZVN5c3RlbSAiR2l0IEhvc3RpbmciICJHaXRIdWIgLyBHaXRMYWIgcmVwb3NpdG9yaWVzIGFuZCBhcHByb3ZlZCBleHBvcnRzLiIgIkV4dGVybmFsIgogICAgICAgIGxsbVByb3ZpZGVyID0gc29mdHdhcmVTeXN0ZW0gIkhvc3RlZCBMTE0gYW5kIEVtYmVkZGluZyBQcm92aWRlciIgIkhvc3RlZCByZWFzb25pbmcgYW5kIGVtYmVkZGluZyBBUElzLiBMb2NhbCBwcm92aWRlcnMgYXJlIGFuIGFsdGVybmF0aXZlIGRlcGxveW1lbnQgcHJvZmlsZS4iICJFeHRlcm5hbCIKICAgICAgICBzcGVlY2hQcm92aWRlciA9IHNvZnR3YXJlU3lzdGVtICJIb3N0ZWQgU3BlZWNoIFNlcnZpY2VzIiAiSG9zdGVkIFNUVCBhbmQgVFRTIEFQSXMuIExvY2FsIHNwZWVjaCBlbmdpbmVzIGFyZSBhbiBhbHRlcm5hdGl2ZSBkZXBsb3ltZW50IHByb2ZpbGUuIiAiRXh0ZXJuYWwiCgogICAgICAgICMgLS0tLS0tLS0tLSBUaGUgc3lzdGVtIC0tLS0tLS0tLS0KICAgICAgICByZXZpZXdBZ2VudCA9IHNvZnR3YXJlU3lzdGVtICJBSSBDb2RlIFJldmlldyBBZ2VudCIgIkluZGV4ZXMgcmVwb3NpdG9yaWVzIGFuZCB0ZWFtIHN0YW5kYXJkcywgcmV2aWV3cyBQUnMgd2l0aCByZXBvc2l0b3J5IGNvbnRleHQsIHZlcmlmaWVzIGZpbmRpbmdzIGluIGFuIGlzb2xhdGVkIHNhbmRib3gsIHJlcXVpcmVzIGh1bWFuIGFwcHJvdmFsIGJlZm9yZSBleHBvcnQsIGFuZCBzdXBwb3J0cyBzcG9rZW4gYnJpZWZpbmdzIGFuZCB2b2ljZS1tZXNzYWdlIFEmQS4iIHsKCiAgICAgICAgICAgIHByb3h5ID0gY29udGFpbmVyICJSZXZlcnNlIFByb3h5IiAiU2luZ2xlIGVudHJ5IHBvaW50LiBUTFMgdGVybWluYXRpb24sIHJvdXRlcyBBUEkgYW5kIHZvaWNlLW1lc3NhZ2UgcmVxdWVzdHMsIGFuZCBzZXJ2ZXMgdGhlIFNQQSBhc3NldHMgYW5kIHNpZ25lZCBhdWRpbyByZWFkcy4iICJOZ2lueCIgIlByb3h5IgoKICAgICAgICAgICAgd2ViID0gY29udGFpbmVyICJXZWIgQXBwIiAiRmlsZSB0cmVlLCBzaWRlLWJ5LXNpZGUgZGlmZiB2aWV3ZXIsIGlubGluZSBmaW5kaW5ncyB3aXRoIHNldmVyaXR5IGFuZCBjaXRhdGlvbnMsIHNhbmRib3ggbG9ncywgYXBwcm92YWwgY29udHJvbHMsIGNoYXQgYW5kIHZvaWNlIHBhbmVsLCBhdWRpbyBwbGF5ZXIuIiAiUmVhY3QsIFR5cGVTY3JpcHQsIE1vbmFjbyBFZGl0b3IsIFdhdmVTdXJmZXIuanMsIFRhblN0YWNrIFF1ZXJ5IiAiV2ViIEJyb3dzZXIiCgogICAgICAgICAgICBhcGkgPSBjb250YWluZXIgIkFQSSBTZXJ2ZXIiICJSRVNUIEFQSTogYXV0aE4vYXV0aFosIHJlcG9zaXRvcmllcywgc3RhbmRhcmRzLCByZXZpZXdzLCBhcHByb3ZhbHMsIGF1ZGlvIGFjY2Vzcy4gTmV2ZXIgZXhlY3V0ZXMgcmVwb3NpdG9yeSBjb2RlLiIgIlB5dGhvbiwgRmFzdEFQSSwgUHlkYW50aWMsIFNRTEFsY2hlbXkiICJTZXJ2aWNlIiB7CiAgICAgICAgICAgICAgICBhdXRoR3VhcmQgPSBjb21wb25lbnQgIkF1dGggYW5kIEF1dGhvcml6YXRpb24gR3VhcmQiICJWYWxpZGF0ZXMgaWRlbnRpdHkgYW5kIGVuZm9yY2VzIHVzZXIvcHJvamVjdCBhdXRob3JpemF0aW9uIG9uIGV2ZXJ5IHJlcG9zaXRvcnksIGRpZmYsIGRvY3VtZW50IGFuZCBhdWRpbyByZXNvdXJjZS4iICJGYXN0QVBJIGRlcGVuZGVuY3kiCiAgICAgICAgICAgICAgICByZXBvQ3RsID0gY29tcG9uZW50ICJSZXBvc2l0b3J5IENvbnRyb2xsZXIiICJDb25uZWN0IHJlcG9zaXRvcmllcyBvciB1cGxvYWQgYXJjaGl2ZXM7IHRyaWdnZXIgKHJlKWluZGV4aW5nIG9mIGJyYW5jaC9jb21taXQgc25hcHNob3RzLiIgIkZhc3RBUEkgcm91dGVyIgogICAgICAgICAgICAgICAgc3RhbmRhcmRzQ3RsID0gY29tcG9uZW50ICJTdGFuZGFyZHMgQ29udHJvbGxlciIgIlVwbG9hZCBQREYvTWFya2Rvd24vVFhUIHN0YW5kYXJkcywgQURScyBhbmQgY2hlY2tsaXN0czsgc3RvcmVzIG9yaWdpbmFscyBpbiBvYmplY3Qgc3RvcmFnZS4iICJGYXN0QVBJIHJvdXRlciIKICAgICAgICAgICAgICAgIHJldmlld0N0bCA9IGNvbXBvbmVudCAiUmV2aWV3IENvbnRyb2xsZXIiICJTdWJtaXQgUFIvZGlmZiwgcmV0dXJuIGZpbmRpbmdzLCBoaXN0b3J5LCByZS1yZXZpZXdzLiBQaW5zIHRoZSBoZWFkIHNuYXBzaG90IGFuZCBwdWJsaXNoZWQgc3RhbmRhcmRzLiBEZWR1cGxpY2F0ZXMgYnkgcHJvamVjdCwgcmVwb3NpdG9yeSwgYmFzZSwgaGVhZCBhbmQgY29uZmlndXJhdGlvbiBoYXNoIGluY2x1ZGluZyBzdGFuZGFyZHMuIiAiRmFzdEFQSSByb3V0ZXIiCiAgICAgICAgICAgICAgICBhcHByb3ZhbEN0bCA9IGNvbXBvbmVudCAiQXBwcm92YWwgQ29udHJvbGxlciIgIlJlY29yZHMgZXhwbGljaXQgYXBwcm92ZS9yZWplY3QgZGVjaXNpb25zIGR1cmFibHksIHRoZW4gcmVxdWVzdHMgZ3JhcGggcmVzdW1lLiIgIkZhc3RBUEkgcm91dGVyIgogICAgICAgICAgICAgICAgYXVkaW9DdGwgPSBjb21wb25lbnQgIkF1ZGlvIENvbnRyb2xsZXIiICJBdXRob3JpemVzIGF1ZGlvIGFjY2VzcyBhbmQgaXNzdWVzIHNob3J0LWxpdmVkIHJlYWQgVVJMcy4iICJGYXN0QVBJIHJvdXRlciIKICAgICAgICAgICAgICAgIGNoYXRDdGwgPSBjb21wb25lbnQgIkNoYXQgQ29udHJvbGxlciIgIkF1dGhvcml6ZXMgdGV4dCBxdWVzdGlvbnMgYW5kIHJldHVybnMgZ3JvdW5kZWQgYW5zd2Vycy4iICJGYXN0QVBJIHJvdXRlciIKICAgICAgICAgICAgICAgIGFwaVFhID0gY29tcG9uZW50ICJRJkEgTW9kdWxlIiAiU2hhcmVkIGxpYnJhcnkgZm9yIGd1YXJkZWQgcmV0cmlldmFsIGFuZCBncm91bmRlZCBhbnN3ZXIgZ2VuZXJhdGlvbiwgdXNlZCBpbiBBUEkgYW5kIFZvaWNlIFNlcnZpY2UuIiAiUHl0aG9uIGxpYnJhcnkiCiAgICAgICAgICAgICAgICBvdXRib3hQdWJsaXNoZXIgPSBjb21wb25lbnQgIkFwcHJvdmFsIE91dGJveCBQdWJsaXNoZXIiICJQb2xscyBjb21taXR0ZWQgYXBwcm92YWwgZXZlbnRzIGFuZCBwdWJsaXNoZXMgcmVzdW1lIGFuZCBhcHByb3ZlZCBleHBvcnQgam9icyB3aXRoIHN0YWJsZSBJRHMuIiAiQmFja2dyb3VuZCBwdWJsaXNoZXIiCiAgICAgICAgICAgICAgICBkaXNwYXRjaGVyID0gY29tcG9uZW50ICJKb2IgRGlzcGF0Y2hlciIgIkVucXVldWVzIGluZGV4IGFuZCByZXZpZXcgam9icyBvbiB0aGUgYnJva2VyLiIgIkNlbGVyeSBjbGllbnQiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGluZGV4V29ya2VyID0gY29udGFpbmVyICJJbmRleCBXb3JrZXIiICJJbmRleGVzIGltbXV0YWJsZSByZXBvc2l0b3J5IHNuYXBzaG90cyBhbmQgc3RhbmRhcmRzIGluY3JlbWVudGFsbHkuIiAiUHl0aG9uLCBDZWxlcnksIFRyZWUtc2l0dGVyLCBHaXRQeXRob24iICJXb3JrZXIiIHsKICAgICAgICAgICAgICAgIGluZGV4Q29uc3VtZXIgPSBjb21wb25lbnQgIkluZGV4IEpvYiBDb25zdW1lciIgIkNvbnN1bWVzIGluZGV4aW5nIGpvYnMgYW5kIGNvb3JkaW5hdGVzIHNuYXBzaG90cyBhbmQgaW5kZXhpbmcuIiAiQ2VsZXJ5IHRhc2siCiAgICAgICAgICAgICAgICBzbmFwc2hvdHRlciA9IGNvbXBvbmVudCAiU25hcHNob3QgTWFuYWdlciIgIkZldGNoZXMgR2l0IG9yIHVwbG9hZGVkIGFyY2hpdmVzIGFuZCBzdG9yZXMgaW1tdXRhYmxlIGNvbW1pdCBzbmFwc2hvdHMuIiAiUHl0aG9uIgogICAgICAgICAgICAgICAgcGFyc2VyID0gY29tcG9uZW50ICJQYXJzZXIgYW5kIENodW5rZXIiICJQYXJzZXMgY29kZSBhbmQgc3RhbmRhcmRzIGludG8gc3ltYm9sLWF3YXJlIG9yIHNlY3Rpb24tYXdhcmUgY2h1bmtzLiIgIlRyZWUtc2l0dGVyLCBQeXRob24iCiAgICAgICAgICAgICAgICBpbmRleFdyaXRlciA9IGNvbXBvbmVudCAiSW5jcmVtZW50YWwgSW5kZXggV3JpdGVyIiAiRW1iZWRzIGNoYW5nZWQgY2h1bmtzIGFuZCByZW1vdmVzIHN0YWxlIGluZGV4IGVudHJpZXMuIiAiUHl0aG9uIgogICAgICAgICAgICB9CgogICAgICAgICAgICByZXZpZXdXb3JrZXIgPSBjb250YWluZXIgIlJldmlldyBXb3JrZXIiICJSdW5zIHRoZSBMYW5nR3JhcGggcmV2aWV3IHdvcmtmbG93OiBkaWZmIGFuYWx5c2lzLCBoeWJyaWQgcmV0cmlldmFsLCBzYW5kYm94IHZlcmlmaWNhdGlvbiwgYm91bmRlZCByZXBhaXIgbG9vcCwgZmFsc2UtcG9zaXRpdmUgZmlsdGVyaW5nLCBhcHByb3ZhbCBpbnRlcnJ1cHQsIHNwb2tlbiBicmllZmluZyBnZW5lcmF0aW9uLiIgIlB5dGhvbiwgQ2VsZXJ5LCBMYW5nR3JhcGgiICJXb3JrZXIiIHsKICAgICAgICAgICAgICAgIGpvYkNvbnN1bWVyID0gY29tcG9uZW50ICJKb2IgQ29uc3VtZXIiICJDb25zdW1lcyByZXZpZXcvcmVzdW1lIGpvYnM7IHN0YXJ0cyBvciByZXN1bWVzIGEgZ3JhcGggcnVuIGtleWVkIGJ5IHJldmlldyBJRCBhbmQgY29tbWl0IFNIQS4iICJDZWxlcnkgdGFzayIKICAgICAgICAgICAgICAgIGRpZmZQYXJzZXIgPSBjb21wb25lbnQgIkRpZmYgUGFyc2VyIiAiUGFyc2VzIGNoYW5nZWQgZmlsZXMgYW5kIGh1bmtzIGludG8gZXhhY3QgcGF0aHMgYW5kIGxpbmUgcmFuZ2VzLiIgIlB5dGhvbiIKICAgICAgICAgICAgICAgIGluamVjdGlvbkd1YXJkID0gY29tcG9uZW50ICJQcm9tcHQtSW5qZWN0aW9uIEd1YXJkIiAiVHJlYXRzIHJlcG9zaXRvcnkgdGV4dCBhcyB1bnRydXN0ZWQgZGF0YSBhbmQgYXBwbGllcyBpbnB1dCBjb250cm9scyBiZWZvcmUgTExNIGNhbGxzOyBpdCBjYW5ub3QgZ3VhcmFudGVlIHJlbW92YWwgb2YgYWxsIG1hbGljaW91cyBpbnN0cnVjdGlvbnMuIiAiUHl0aG9uIgogICAgICAgICAgICAgICAgcmV0cmlldmVyID0gY29tcG9uZW50ICJIeWJyaWQgUmV0cmlldmVyIiAiU2VtYW50aWMgc2VhcmNoIHBsdXMgc3ltYm9sL2tleXdvcmQgc2VhcmNoIG92ZXIgY2FsbGVycywgc2NoZW1hcywgdGVzdHMgYW5kIHN0YW5kYXJkcywgZm9sbG93ZWQgYnkgcmVyYW5raW5nLiIgIlB5dGhvbiIKICAgICAgICAgICAgICAgIHJldmlld0dyYXBoID0gY29tcG9uZW50ICJSZXZpZXcgR3JhcGgiICJMYW5nR3JhcGggdG9wb2xvZ3kgd2l0aCBib3VuZGVkIGl0ZXJhdGlvbiBndWFyZHMsIHJldHJ5IGJvdW5kYXJpZXMgYW5kIGEgaHVtYW4tYXBwcm92YWwgaW50ZXJydXB0LiIgIkxhbmdHcmFwaCIKICAgICAgICAgICAgICAgIHNhbmRib3hDbGllbnQgPSBjb21wb25lbnQgIlNhbmRib3ggQ2xpZW50IiAiU3VibWl0cyB2ZXJpZmljYXRpb24gam9icyBhbmQgcGVyc2lzdHMgcmV0dXJuZWQgc2FuZGJveCBsb2dzLiIgIkhUVFAgY2xpZW50IgogICAgICAgICAgICAgICAgdmVyaWZpZXIgPSBjb21wb25lbnQgIkZpbmRpbmcgVmVyaWZpZXIgYW5kIERlZHVwZXIiICJLZWVwcyBvbmx5IGZpbmRpbmdzIGJhY2tlZCBieSBzYW5kYm94IGV2aWRlbmNlIG9yIGV4YWN0IHN0YW5kYXJkcyBjaXRhdGlvbnM7IGRlZHVwbGljYXRlczsgaWRlbXBvdGVudCB1cHNlcnQuIiAiUHl0aG9uIgogICAgICAgICAgICAgICAgY2hlY2twb2ludGVyID0gY29tcG9uZW50ICJDaGVja3BvaW50ZXIiICJQZXJzaXN0cyBncmFwaCBzdGF0ZSBzbyBwZW5kaW5nIGFwcHJvdmFscyBzdXJ2aXZlIHJlc3RhcnRzLiIgIkxhbmdHcmFwaCBQb3N0Z3JlcyBjaGVja3BvaW50ZXIiCiAgICAgICAgICAgICAgICBicmllZmluZ0dlbiA9IGNvbXBvbmVudCAiQnJpZWZpbmcgR2VuZXJhdG9yIiAiQnVpbGRzIGNvbmNpc2Ugc3Bva2VuIFBSIGJyaWVmaW5nIHNjcmlwdCwgc3ludGhlc2l6ZXMgYXVkaW8sIHN0b3JlcyBpdC4iICJQeXRob24iCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIHZvaWNlID0gY29udGFpbmVyICJWb2ljZSBTZXJ2aWNlIiAiUHJvY2Vzc2VzIHJlY29yZGVkIHZvaWNlIHF1ZXN0aW9ucyB1c2luZyBTVFQsIHNoYXJlZCBRJkEgYW5kIG9wdGlvbmFsIFRUUzsgcmV0dXJucyBjb21wbGV0ZSBtZXNzYWdlcyBvdmVyIEhUVFAuIiAiUHl0aG9uLCBGYXN0QVBJIiAiU2VydmljZSIgewogICAgICAgICAgICAgICAgdm9pY2VBdXRoID0gY29tcG9uZW50ICJSZXF1ZXN0IEF1dGhvcml6YXRpb24iICJWYWxpZGF0ZXMgaWRlbnRpdHkgYW5kIHJldmlldyBhY2Nlc3MgZm9yIHZvaWNlIG1lc3NhZ2VzLiIgIkZhc3RBUEkiCiAgICAgICAgICAgICAgICB2b2ljZVNlc3Npb24gPSBjb21wb25lbnQgIlZvaWNlIE1lc3NhZ2UgT3JjaGVzdHJhdG9yIiAiVHJhbnNjcmliZXMgY29tcGxldGVkIHJlY29yZGluZ3MsIHJlcXVlc3RzIHRleHQgYW5zd2VycyBhbmQgb3B0aW9uYWxseSBzeW50aGVzaXplcyBjb21wbGV0ZSBhdWRpbyByZXBsaWVzLiIgIlB5dGhvbiIKICAgICAgICAgICAgICAgIHZvaWNlUWEgPSBjb21wb25lbnQgIlEmQSBNb2R1bGUiICJTYW1lIHNoYXJlZCBsaWJyYXJ5IGFzIHRoZSBBUEk6IGd1YXJkcyB1bnRydXN0ZWQgaW5wdXQsIHJldHJpZXZlcyBjb250ZXh0IGFuZCBnZW5lcmF0ZXMgZ3JvdW5kZWQgYW5zd2Vycy4iICJQeXRob24gbGlicmFyeSIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZXhwb3J0V29ya2VyID0gY29udGFpbmVyICJFeHBvcnQgV29ya2VyIiAiUHJvZHVjZXMgZG93bmxvYWRhYmxlIGFwcHJvdmVkIGFydGlmYWN0cyBmb3IgYXJjaGl2ZXMuIEZvciBhIGxpbmtlZCBHaXQgcmVtb3RlLCByZWNvbmNpbGVzIHRoZSBzdGFibGUgbWFya2VyIGJlZm9yZSBjaGVja2luZyB0aGUgaGVhZCBhbmQgd3JpdGluZy4gRXhwb3J0IHN0YXR1cyBpcyB0cmFja2VkIHNlcGFyYXRlbHkgZnJvbSBncmFwaCBjb21wbGV0aW9uLiIgIlB5dGhvbiwgQ2VsZXJ5IiAiV29ya2VyIgoKICAgICAgICAgICAgc2FuZGJveE1nciA9IGNvbnRhaW5lciAiU2FuZGJveCBNYW5hZ2VyIiAiT25seSBzZXJ2aWNlIHdpdGggRG9ja2VyIGFjY2Vzcy4gUmV0cmlldmVzIHRoZSBpbW11dGFibGUgc25hcHNob3QgYW5kIHN0YXJ0cyBhbmQgY2xlYW5zIHVwIGlzb2xhdGVkIGV4ZWN1dGlvbnMuIiAiUHl0aG9uLCBEb2NrZXIgU0RLIiAiU2FuZGJveCIKCiAgICAgICAgICAgIHNhbmRib3hSdW5uZXIgPSBjb250YWluZXIgIlNhbmRib3ggUnVubmVyIiAiRXBoZW1lcmFsIGNvbnRhaW5lciBwZXIgcnVuOiBub24tcm9vdCwgcmVhZC1vbmx5IHJlcG8gc25hcHNob3QsIENQVS9tZW1vcnkvUElEL3RpbWUgbGltaXRzLCBubyBuZXR3b3JrLCBubyBzZWNyZXRzLCBubyBob3N0IHBhdGhzLiBSdW5zIGxpbnRlcnMsIHRlc3RzIGFuZCByZXBybyBjaGVja3MuIiAiRG9ja2VyIGNvbnRhaW5lciIgIlNhbmRib3giCgogICAgICAgICAgICBkYiA9IGNvbnRhaW5lciAiUG9zdGdyZVNRTCIgIlVzZXJzLCBwcm9qZWN0cywgcmVwb3NpdG9yaWVzLCBjb21taXRzLCBjaHVuay9zeW1ib2wgbWV0YWRhdGEsIHJldmlld3MsIGZpbmRpbmdzLCBwYXRjaGVzLCBhcHByb3ZhbHMsIGZlZWRiYWNrLCBhdWRpbyBtZXRhZGF0YSwgZ3JhcGggY2hlY2twb2ludHMsIGZ1bGwtdGV4dCBpbmRleC4iICJQb3N0Z3JlU1FMIiAiRGF0YWJhc2UiCgogICAgICAgICAgICB2ZWN0b3JEYiA9IGNvbnRhaW5lciAiVmVjdG9yIFN0b3JlIiAiQ2h1bmsgZW1iZWRkaW5ncyBmb3IgY29kZSBhbmQgc3RhbmRhcmRzLCB3aXRoIHN5bWJvbCBhbmQgY29tbWl0IG1ldGFkYXRhIGZpbHRlcnMuIiAiUWRyYW50IiAiRGF0YWJhc2UiCgogICAgICAgICAgICBvYmplY3RTdG9yZSA9IGNvbnRhaW5lciAiT2JqZWN0IFN0b3JhZ2UiICJVcGxvYWRlZCBhcmNoaXZlcywgaW1tdXRhYmxlIHJlcG9zaXRvcnkgc25hcHNob3RzLCBzdGFuZGFyZHMsIHNhbmRib3ggbG9ncywgYXVkaW8gYnJpZWZpbmdzIGFuZCBkb3dubG9hZGFibGUgYXBwcm92ZWQgZXhwb3J0cy4iICJNaW5JTyAoUzMgQVBJKSIgIkRhdGFiYXNlIgoKICAgICAgICAgICAgYnJva2VyID0gY29udGFpbmVyICJNZXNzYWdlIEJyb2tlciIgIkpvYiBxdWV1ZXMgZm9yIGluZGV4aW5nLCByZXZpZXdzLCBncmFwaCByZXN1bWUgYW5kIGFwcHJvdmVkIGV4cG9ydHMuIiAiUmVkaXMiICJRdWV1ZSIKICAgICAgICB9CgogICAgICAgICMgLS0tLS0tLS0tLSBDb250ZXh0LWxldmVsIHJlbGF0aW9uc2hpcHMgLS0tLS0tLS0tLQogICAgICAgIHRlYW1MZWFkIC0+IHJldmlld0FnZW50ICJDb25uZWN0cyByZXBvc2l0b3JpZXMsIHVwbG9hZHMgc3RhbmRhcmRzIiAiSFRUUFMiCiAgICAgICAgZGV2ZWxvcGVyIC0+IHJldmlld0FnZW50ICJTdWJtaXRzIFBScywgcmV2aWV3cyBmaW5kaW5ncywgYXBwcm92ZXMgcGF0Y2hlcywgYXNrcyBxdWVzdGlvbnMiICJIVFRQUyIKICAgICAgICByZXZpZXdBZ2VudCAtPiBnaXRQcm92aWRlciAiRmV0Y2hlcyByZXBvc2l0b3JpZXMgYW5kIGRpZmZzOyBleHBvcnRzIGFwcHJvdmVkIGNvbW1lbnRzLCBicmFuY2hlcywgY29tbWl0cyIgIkhUVFBTIC8gR2l0IgogICAgICAgIHJldmlld0FnZW50IC0+IGxsbVByb3ZpZGVyICJFbWJlZGRpbmdzLCByZXZpZXcgcmVhc29uaW5nLCBhbnN3ZXJzIiAiSFRUUFMiCiAgICAgICAgcmV2aWV3QWdlbnQgLT4gc3BlZWNoUHJvdmlkZXIgIlNwZWVjaC10by10ZXh0IGFuZCB0ZXh0LXRvLXNwZWVjaCIgIkhUVFBTIgoKICAgICAgICAjIC0tLS0tLS0tLS0gQ29udGFpbmVyLWxldmVsIHJlbGF0aW9uc2hpcHMgLS0tLS0tLS0tLQogICAgICAgIHRlYW1MZWFkIC0+IHdlYiAiVXNlcyIgIkhUVFBTIgogICAgICAgIGRldmVsb3BlciAtPiB3ZWIgIlVzZXMiICJIVFRQUyIKICAgICAgICB3ZWIgLT4gcHJveHkgIkhUVFAgcmVxdWVzdHMsIHZvaWNlIG1lc3NhZ2VzIGFuZCBzaWduZWQgYXVkaW8gcmVhZHMiICJIVFRQUyIKICAgICAgICBwcm94eSAtPiBhcGkgIlJvdXRlcyAvYXBpIiAiSFRUUCIKICAgICAgICBwcm94eSAtPiB2b2ljZSAiUm91dGVzIC92b2ljZSByZXF1ZXN0cyIgIkhUVFAiCiAgICAgICAgcHJveHkgLT4gb2JqZWN0U3RvcmUgIlJvdXRlcyBzaWduZWQgYnJpZWZpbmcgYW5kIGV4cG9ydCBkb3dubG9hZHMiICJIVFRQIgoKICAgICAgICBhcGkgLT4gZGIgIlJlYWRzL3dyaXRlcyBtZXRhZGF0YSBhbmQgYXBwcm92YWwgZGVjaXNpb25zIiAiU1FMIgogICAgICAgIGFwaSAtPiBicm9rZXIgIlB1Ymxpc2hlcyBpbmRleCBhbmQgcmV2aWV3IGpvYnMgcGx1cyBvdXRib3gtYmFja2VkIHJlc3VtZSBhbmQgYXBwcm92ZWQgZXhwb3J0IGpvYnMiICJSZWRpcyBwcm90b2NvbCIKICAgICAgICBhcGkgLT4gb2JqZWN0U3RvcmUgIlN0b3JlcyB1cGxvYWRzIGFuZCBhdXRob3JpemVzIHNpZ25lZCBicmllZmluZyBhbmQgZXhwb3J0IGRvd25sb2FkcyIgIlMzIEFQSSIKICAgICAgICBhcGkgLT4gdmVjdG9yRGIgIlJldHJpZXZlcyBjb250ZXh0IGZvciB0ZXh0IFEmQSIgImdSUEMgLyBIVFRQIgogICAgICAgIGFwaSAtPiBsbG1Qcm92aWRlciAiR2VuZXJhdGVzIGdyb3VuZGVkIHRleHQgYW5zd2VycyIgIkhUVFBTIgoKICAgICAgICBpbmRleFdvcmtlciAtPiBicm9rZXIgIkNvbnN1bWVzIGluZGV4IGpvYnMiICJSZWRpcyBwcm90b2NvbCIKICAgICAgICBpbmRleFdvcmtlciAtPiBnaXRQcm92aWRlciAiQ2xvbmVzL2ZldGNoZXMgcmVwb3NpdG9yaWVzIiAiSFRUUFMgLyBHaXQiCiAgICAgICAgaW5kZXhXb3JrZXIgLT4gb2JqZWN0U3RvcmUgIlJlYWRzIGFyY2hpdmVzIGFuZCBzdGFuZGFyZHM7IHN0b3JlcyBpbW11dGFibGUgc25hcHNob3RzIiAiUzMgQVBJIgogICAgICAgIGluZGV4V29ya2VyIC0+IHZlY3RvckRiICJVcHNlcnRzIGVtYmVkZGluZ3MgZm9yIGNoYW5nZWQgZmlsZXMgb25seSIgImdSUEMgLyBIVFRQIgogICAgICAgIGluZGV4V29ya2VyIC0+IGRiICJXcml0ZXMgY2h1bmsvc3ltYm9sIG1ldGFkYXRhIGFuZCBpbmRleCBzdGF0ZSIgIlNRTCIKICAgICAgICBpbmRleFdvcmtlciAtPiBsbG1Qcm92aWRlciAiUmVxdWVzdHMgZW1iZWRkaW5ncyIgIkhUVFBTIgoKICAgICAgICByZXZpZXdXb3JrZXIgLT4gYnJva2VyICJDb25zdW1lcyByZXZpZXcvcmVzdW1lIGpvYnMiICJSZWRpcyBwcm90b2NvbCIKICAgICAgICByZXZpZXdXb3JrZXIgLT4gZGIgIkNoZWNrcG9pbnRzIHN0YXRlOyB3cml0ZXMgZmluZGluZ3MiICJTUUwiCiAgICAgICAgcmV2aWV3V29ya2VyIC0+IHZlY3RvckRiICJTZW1hbnRpYyByZXRyaWV2YWwiICJnUlBDIC8gSFRUUCIKICAgICAgICByZXZpZXdXb3JrZXIgLT4gbGxtUHJvdmlkZXIgIlJlYXNvbmluZyBhbmQgcmVyYW5rIGNhbGxzIiAiSFRUUFMiCiAgICAgICAgcmV2aWV3V29ya2VyIC0+IHNhbmRib3hNZ3IgIlJlcXVlc3RzIHZlcmlmaWNhdGlvbiBydW5zIiAiSFRUUCAoaW50ZXJuYWwgbmV0d29yaykiCiAgICAgICAgcmV2aWV3V29ya2VyIC0+IG9iamVjdFN0b3JlICJTdG9yZXMgc2FuZGJveCBsb2dzIGFuZCBhdWRpbyIgIlMzIEFQSSIKICAgICAgICByZXZpZXdXb3JrZXIgLT4gc3BlZWNoUHJvdmlkZXIgIlN5bnRoZXNpemVzIGJyaWVmaW5ncyIgIkhUVFBTIgoKICAgICAgICB2b2ljZSAtPiBzcGVlY2hQcm92aWRlciAiVHJhbnNjcmliZXMgcmVjb3JkaW5ncyBhbmQgb3B0aW9uYWxseSBzeW50aGVzaXplcyByZXBsaWVzIiAiSFRUUFMiCiAgICAgICAgdm9pY2UgLT4gbGxtUHJvdmlkZXIgIkdlbmVyYXRlcyBhbnN3ZXJzIiAiSFRUUFMiCiAgICAgICAgdm9pY2UgLT4gdmVjdG9yRGIgIlJldHJpZXZlcyBjb2RlIGFuZCBzdGFuZGFyZHMgY29udGV4dCIgImdSUEMgLyBIVFRQIgogICAgICAgIHZvaWNlIC0+IGRiICJSZWFkcyByZXZpZXcgY29udGV4dDsgc3RvcmVzIHRyYW5zY3JpcHRzIGFuZCBsYXRlbmN5IG1ldHJpY3MiICJTUUwiCiAgICAgICAgdm9pY2UgLT4gb2JqZWN0U3RvcmUgIlJlYWRzIGF1dGhvcml6ZWQgc2FuZGJveCBsb2dzIHdoZW4gbmVlZGVkIiAiUzMgQVBJIgoKICAgICAgICBleHBvcnRXb3JrZXIgLT4gb2JqZWN0U3RvcmUgIlN0b3JlcyBhcHByb3ZlZCBkb3dubG9hZGFibGUgYXJ0aWZhY3RzIiAiUzMgQVBJIgogICAgICAgIGV4cG9ydFdvcmtlciAtPiBicm9rZXIgIkNvbnN1bWVzIGFwcHJvdmVkIGV4cG9ydCBqb2JzIiAiUmVkaXMgcHJvdG9jb2wiCiAgICAgICAgZXhwb3J0V29ya2VyIC0+IGRiICJDaGVja3MgYXBwcm92YWwgYW5kIHJlY29yZHMgZXhwb3J0IG91dGNvbWUiICJTUUwiCiAgICAgICAgZXhwb3J0V29ya2VyIC0+IGdpdFByb3ZpZGVyICJSZWNvbmNpbGVzIHByaW9yIGVmZmVjdCwgdGhlbiBjaGVja3MgaGVhZCBmb3IgYSBuZXcgYXBwcm92ZWQgd3JpdGUiICJIVFRQUyAvIEdpdCIKCiAgICAgICAgc2FuZGJveE1nciAtPiBvYmplY3RTdG9yZSAiUmV0cmlldmVzIGltbXV0YWJsZSBzbmFwc2hvdCBmb3IgZXhlY3V0aW9uIiAiUzMgQVBJIgogICAgICAgIHNhbmRib3hNZ3IgLT4gc2FuZGJveFJ1bm5lciAiU3RhcnRzLCBsaW1pdHMsIG1vbml0b3JzIGFuZCByZW1vdmVzIGlzb2xhdGVkIGV4ZWN1dGlvbiB2aWEgRG9ja2VyIiAiRG9ja2VyIFNESyIKCiAgICAgICAgIyAtLS0tLS0tLS0tIEFQSSBTZXJ2ZXIgY29tcG9uZW50IHJlbGF0aW9uc2hpcHMgLS0tLS0tLS0tLQogICAgICAgIHByb3h5IC0+IGF1dGhHdWFyZCAiRm9yd2FyZHMgQVBJIHJlcXVlc3RzIiAiSFRUUCIKICAgICAgICBhdXRoR3VhcmQgLT4gcmVwb0N0bCAiQXV0aG9yaXplZCByZXF1ZXN0cyIKICAgICAgICBhdXRoR3VhcmQgLT4gc3RhbmRhcmRzQ3RsICJBdXRob3JpemVkIHJlcXVlc3RzIgogICAgICAgIGF1dGhHdWFyZCAtPiByZXZpZXdDdGwgIkF1dGhvcml6ZWQgcmVxdWVzdHMiCiAgICAgICAgYXV0aEd1YXJkIC0+IGFwcHJvdmFsQ3RsICJBdXRob3JpemVkIHJlcXVlc3RzIgogICAgICAgIGF1dGhHdWFyZCAtPiBhdWRpb0N0bCAiQXV0aG9yaXplZCByZXF1ZXN0cyIKICAgICAgICBhdXRoR3VhcmQgLT4gY2hhdEN0bCAiQXV0aG9yaXplZCByZXF1ZXN0cyIKICAgICAgICByZXBvQ3RsIC0+IGRiICJSZWdpc3RlcnMgcmVwb3NpdG9yeSBvciBhcmNoaXZlIHNvdXJjZSIgIlNRTCIKICAgICAgICByZXBvQ3RsIC0+IGRpc3BhdGNoZXIgIlJlcXVlc3RzIGluZGV4aW5nIgogICAgICAgIHJlcG9DdGwgLT4gb2JqZWN0U3RvcmUgIlN0b3JlcyB1cGxvYWRlZCBhcmNoaXZlcyIgIlMzIEFQSSIKICAgICAgICBzdGFuZGFyZHNDdGwgLT4gb2JqZWN0U3RvcmUgIlN0b3JlcyBkb2N1bWVudHMiICJTMyBBUEkiCiAgICAgICAgc3RhbmRhcmRzQ3RsIC0+IGRpc3BhdGNoZXIgIlJlcXVlc3RzIHN0YW5kYXJkcyBpbmRleGluZyIKICAgICAgICByZXZpZXdDdGwgLT4gZGIgIklkZW1wb3RlbnQgcmV2aWV3IGxvb2t1cC9jcmVhdGlvbjsgcmVhZHMgZmluZGluZ3MiICJTUUwiCiAgICAgICAgcmV2aWV3Q3RsIC0+IG9iamVjdFN0b3JlICJBdXRob3JpemVzIHNpZ25lZCBhcHByb3ZlZCBleHBvcnQgZG93bmxvYWRzIiAiUzMgQVBJIgogICAgICAgIHJldmlld0N0bCAtPiBkaXNwYXRjaGVyICJSZXF1ZXN0cyByZXZpZXcgcnVuIgogICAgICAgIGFwcHJvdmFsQ3RsIC0+IGRiICJBdG9taWNhbGx5IHBlcnNpc3RzIGRlY2lzaW9uLCBhdWRpdCBhbmQgb3V0Ym94IGV2ZW50cyIgIlNRTCIKICAgICAgICBvdXRib3hQdWJsaXNoZXIgLT4gZGIgIlJlYWRzIGNvbW1pdHRlZCBhcHByb3ZhbCBvdXRib3ggYW5kIHJlY29yZHMgcHVibGljYXRpb24iICJTUUwiCiAgICAgICAgb3V0Ym94UHVibGlzaGVyIC0+IGJyb2tlciAiUHVibGlzaGVzIHJlc3VtZSBhbmQgYXBwcm92ZWQgZXhwb3J0IGV2ZW50cyIgIlJlZGlzIHByb3RvY29sIgogICAgICAgIGF1ZGlvQ3RsIC0+IG9iamVjdFN0b3JlICJDcmVhdGVzIHNob3J0LWxpdmVkIHJlYWQgVVJMIiAiUzMgQVBJIgogICAgICAgIGNoYXRDdGwgLT4gYXBpUWEgIlJlcXVlc3RzIGdyb3VuZGVkIGFuc3dlciIKICAgICAgICBhcGlRYSAtPiBkYiAiUmVhZHMgYXV0aG9yaXplZCByZXZpZXcgYW5kIGtleXdvcmQgY29udGV4dCIgIlNRTCIKICAgICAgICBhcGlRYSAtPiB2ZWN0b3JEYiAiUmV0cmlldmVzIHJlbGV2YW50IGNvbnRleHQiICJnUlBDIC8gSFRUUCIKICAgICAgICBhcGlRYSAtPiBsbG1Qcm92aWRlciAiR2VuZXJhdGVzIGdyb3VuZGVkIGFuc3dlciBmcm9tIGd1YXJkZWQgaW5wdXQiICJIVFRQUyIKICAgICAgICBkaXNwYXRjaGVyIC0+IGJyb2tlciAiUHVibGlzaGVzIGpvYnMiICJSZWRpcyBwcm90b2NvbCIKCiAgICAgICAgIyAtLS0tLS0tLS0tIFJldmlldyBXb3JrZXIgY29tcG9uZW50IHJlbGF0aW9uc2hpcHMgLS0tLS0tLS0tLQogICAgICAgIGpvYkNvbnN1bWVyIC0+IGJyb2tlciAiQ29uc3VtZXMgam9icyIgIlJlZGlzIHByb3RvY29sIgogICAgICAgIGpvYkNvbnN1bWVyIC0+IHJldmlld0dyYXBoICJTdGFydHMgb3IgcmVzdW1lcyBydW4iCiAgICAgICAgcmV2aWV3R3JhcGggLT4gZGlmZlBhcnNlciAiUGFyc2VzIGRpZmYiCiAgICAgICAgcmV2aWV3R3JhcGggLT4gaW5qZWN0aW9uR3VhcmQgIlNhbml0aXplcyB1bnRydXN0ZWQgdGV4dCIKICAgICAgICByZXZpZXdHcmFwaCAtPiByZXRyaWV2ZXIgIkZldGNoZXMgY29udGV4dCIKICAgICAgICByZXZpZXdHcmFwaCAtPiBsbG1Qcm92aWRlciAiQW5hbHl6ZXMgd2l0aCBndWFyZGVkIHByb21wdHMiICJIVFRQUyIKICAgICAgICByZXZpZXdHcmFwaCAtPiBzYW5kYm94Q2xpZW50ICJWZXJpZmllcyBmaW5kaW5ncyBhbmQgcGF0Y2hlcyIKICAgICAgICByZXZpZXdHcmFwaCAtPiB2ZXJpZmllciAiRmlsdGVycyBhbmQgZGVkdXBsaWNhdGVzIgogICAgICAgIHJldmlld0dyYXBoIC0+IGNoZWNrcG9pbnRlciAiU2F2ZXMgc3RhdGUgYXQgbm9kZSBib3VuZGFyaWVzIgogICAgICAgIHJldmlld0dyYXBoIC0+IGJyaWVmaW5nR2VuICJSZXF1ZXN0cyBpbmRlcGVuZGVudCBicmllZmluZyBhZnRlciBmaW5kaW5ncyBwdWJsaWNhdGlvbiIKICAgICAgICByZXZpZXdHcmFwaCAtPiBkYiAiVXBkYXRlcyByZXZpZXcgc3RhdHVzIiAiU1FMIgogICAgICAgIHJldHJpZXZlciAtPiB2ZWN0b3JEYiAiU2VtYW50aWMgc2VhcmNoIiAiZ1JQQyAvIEhUVFAiCiAgICAgICAgcmV0cmlldmVyIC0+IGRiICJTeW1ib2wgYW5kIGtleXdvcmQgc2VhcmNoIiAiU1FMIgogICAgICAgIHNhbmRib3hDbGllbnQgLT4gc2FuZGJveE1nciAiU3VibWl0cyBydW5zIiAiSFRUUCIKICAgICAgICBzYW5kYm94Q2xpZW50IC0+IG9iamVjdFN0b3JlICJTdG9yZXMgcmV0dXJuZWQgc2FuZGJveCBsb2dzIiAiUzMgQVBJIgogICAgICAgIHZlcmlmaWVyIC0+IGRiICJJZGVtcG90ZW50IHVwc2VydCBvZiBmaW5kaW5ncyIgIlNRTCIKICAgICAgICBjaGVja3BvaW50ZXIgLT4gZGIgIlBlcnNpc3RzIGNoZWNrcG9pbnRzIiAiU1FMIgogICAgICAgIGJyaWVmaW5nR2VuIC0+IGRiICJSZWNvcmRzIGJyaWVmaW5nIGF2YWlsYWJpbGl0eSBpbmRlcGVuZGVudGx5IG9mIHJldmlldyBzdGF0dXMiICJTUUwiCiAgICAgICAgYnJpZWZpbmdHZW4gLT4gc3BlZWNoUHJvdmlkZXIgIlN5bnRoZXNpemVzIGF1ZGlvIiAiSFRUUFMiCiAgICAgICAgYnJpZWZpbmdHZW4gLT4gb2JqZWN0U3RvcmUgIlN0b3JlcyBhdWRpbyIgIlMzIEFQSSIKCiAgICAgICAgaW5kZXhDb25zdW1lciAtPiBicm9rZXIgIkNvbnN1bWVzIGluZGV4aW5nIGpvYnMiICJSZWRpcyBwcm90b2NvbCIKICAgICAgICBpbmRleENvbnN1bWVyIC0+IHNuYXBzaG90dGVyICJSZXF1ZXN0cyBzbmFwc2hvdCIKICAgICAgICBpbmRleENvbnN1bWVyIC0+IHBhcnNlciAiUmVxdWVzdHMgcGFyc2luZyIKICAgICAgICBpbmRleENvbnN1bWVyIC0+IGluZGV4V3JpdGVyICJSZXF1ZXN0cyBpbmNyZW1lbnRhbCB1cGRhdGUiCiAgICAgICAgc25hcHNob3R0ZXIgLT4gZ2l0UHJvdmlkZXIgIkZldGNoZXMgcmVwb3NpdG9yeSIgIkhUVFBTIC8gR2l0IgogICAgICAgIHNuYXBzaG90dGVyIC0+IG9iamVjdFN0b3JlICJSZWFkcyBhcmNoaXZlcyBhbmQgc3RvcmVzIGltbXV0YWJsZSBzbmFwc2hvdHMiICJTMyBBUEkiCiAgICAgICAgcGFyc2VyIC0+IG9iamVjdFN0b3JlICJSZWFkcyBzbmFwc2hvdHMgYW5kIHN0YW5kYXJkcyIgIlMzIEFQSSIKICAgICAgICBpbmRleFdyaXRlciAtPiBkYiAiUmVhZHMgYW5kIHdyaXRlcyBpbmRleCBtZXRhZGF0YSIgIlNRTCIKICAgICAgICBpbmRleFdyaXRlciAtPiB2ZWN0b3JEYiAiVXBkYXRlcyBhbmQgcmVtb3ZlcyB2ZWN0b3JzIiAiZ1JQQyAvIEhUVFAiCiAgICAgICAgaW5kZXhXcml0ZXIgLT4gbGxtUHJvdmlkZXIgIlJlcXVlc3RzIGVtYmVkZGluZ3MiICJIVFRQUyIKCiAgICAgICAgcHJveHkgLT4gdm9pY2VBdXRoICJGb3J3YXJkcyB2b2ljZS1tZXNzYWdlIHJlcXVlc3QiICJIVFRQIgogICAgICAgIHZvaWNlQXV0aCAtPiBkYiAiQ2hlY2tzIHJldmlldyBhdXRob3JpemF0aW9uIiAiU1FMIgogICAgICAgIHZvaWNlQXV0aCAtPiB2b2ljZVNlc3Npb24gIlBhc3NlcyBhdXRob3JpemVkIG1lc3NhZ2UiCiAgICAgICAgdm9pY2VTZXNzaW9uIC0+IHNwZWVjaFByb3ZpZGVyICJUcmFuc2NyaWJlcyByZWNvcmRpbmcgYW5kIG9wdGlvbmFsbHkgc3ludGhlc2l6ZXMgY29tcGxldGUgcmVwbHkiICJIVFRQUyIKICAgICAgICB2b2ljZVNlc3Npb24gLT4gdm9pY2VRYSAiUmVxdWVzdHMgYW5zd2VyIGZvciB0cmFuc2NyaXB0IgogICAgICAgIHZvaWNlU2Vzc2lvbiAtPiBkYiAiU3RvcmVzIHRyYW5zY3JpcHQgYW5kIGxhdGVuY3kgbWV0cmljcyIgIlNRTCIKICAgICAgICB2b2ljZVFhIC0+IGRiICJSZWFkcyByZXZpZXcgYW5kIGtleXdvcmQgY29udGV4dCIgIlNRTCIKICAgICAgICB2b2ljZVFhIC0+IG9iamVjdFN0b3JlICJSZWFkcyBhdXRob3JpemVkIHNhbmRib3ggbG9ncyB3aGVuIG5lZWRlZCIgIlMzIEFQSSIKICAgICAgICB2b2ljZVFhIC0+IHZlY3RvckRiICJSZXRyaWV2ZXMgcmVsZXZhbnQgY29udGV4dCIgImdSUEMgLyBIVFRQIgogICAgICAgIHZvaWNlUWEgLT4gbGxtUHJvdmlkZXIgIkdlbmVyYXRlcyBncm91bmRlZCBhbnN3ZXIgZnJvbSBndWFyZGVkIGlucHV0IiAiSFRUUFMiCiAgICB9CgogICAgdmlld3MgewoKICAgICAgICBzeXN0ZW1Db250ZXh0IHJldmlld0FnZW50ICIwMS1TeXN0ZW1Db250ZXh0IiAiU3lzdGVtIENvbnRleHQ6IHVzZXJzIGFuZCBleHRlcm5hbCBzeXN0ZW1zIGFyb3VuZCB0aGUgQUkgQ29kZSBSZXZpZXcgQWdlbnQuIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb250YWluZXIgcmV2aWV3QWdlbnQgIjAyLUNvbnRhaW5lcnMiICJDb250YWluZXIgdmlldzogd2ViIGFwcCwgQVBJLCB3b3JrZXJzLCB2b2ljZSBzZXJ2aWNlLCBzYW5kYm94LCBhbmQgZGF0YSBzdG9yZXMuIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgYXBpICIwM2EtQ29tcG9uZW50cy1BUEkiICJDb21wb25lbnQgdmlldzogQVBJIFNlcnZlciBpbnRlcm5hbHMuIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgcmV2aWV3V29ya2VyICIwM2ItQ29tcG9uZW50cy1SZXZpZXdXb3JrZXIiICJDb21wb25lbnQgdmlldzogUmV2aWV3IFdvcmtlciAoTGFuZ0dyYXBoIHJldmlldyBlbmdpbmUpIGludGVybmFscy4iIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCBpbmRleFdvcmtlciAiMDNjLUNvbXBvbmVudHMtSW5kZXhXb3JrZXIiICJDb21wb25lbnQgdmlldzogaW5jcmVtZW50YWwgcmVwb3NpdG9yeSBhbmQgc3RhbmRhcmRzIGluZGV4aW5nLiIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgY29tcG9uZW50IHZvaWNlICIwM2QtQ29tcG9uZW50cy1Wb2ljZSIgIkNvbXBvbmVudCB2aWV3OiBhdXRob3JpemVkIHZvaWNlIG1lc3NhZ2VzIGFuZCBzaGFyZWQgUSZBLiIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgc3R5bGVzIHsKICAgICAgICAgICAgZWxlbWVudCAiUGVyc29uIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBQZXJzb24KICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzFmNGU3OQogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlNvZnR3YXJlIFN5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMTE2OGJkCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiRXh0ZXJuYWwiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzhjOGM4YwogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkNvbnRhaW5lciIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNDM4ZGQ1CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29tcG9uZW50IiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICM4NWJiZjAKICAgICAgICAgICAgICAgIGNvbG9yICMwMDAwMDAKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJXZWIgQnJvd3NlciIgewogICAgICAgICAgICAgICAgc2hhcGUgV2ViQnJvd3NlcgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkRhdGFiYXNlIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBDeWxpbmRlcgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlF1ZXVlIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBQaXBlCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiV29ya2VyIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMyZTdkNmIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTYW5kYm94IiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNiMzI2MWUKICAgICAgICAgICAgICAgIGJvcmRlciBkYXNoZWQKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KfQ==",
+    "structurizr.inspection.info" : "0",
+    "structurizr.inspection.ignore" : "0",
+    "structurizr.inspection.warning" : "0"
+  },
+  "views" : {
+    "componentViews" : [ {
+      "automaticLayout" : {
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "containerId" : "9",
+      "description" : "Component view: API Server internals.",
+      "elements" : [ {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "11",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "12",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "14",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "15",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "16",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "17",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "18",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "19",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "42",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "43",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "44",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "45",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "03a-Components-API",
+      "name" : "Component View: AI Code Review Agent - API Server",
+      "order" : 3,
+      "relationships" : [ {
+        "id" : "100"
+      }, {
+        "id" : "101"
+      }, {
+        "id" : "102"
+      }, {
+        "id" : "103"
+      }, {
+        "id" : "104"
+      }, {
+        "id" : "105"
+      }, {
+        "id" : "106"
+      }, {
+        "id" : "107"
+      }, {
+        "id" : "108"
+      }, {
+        "id" : "109"
+      }, {
+        "id" : "56"
+      }, {
+        "id" : "86"
+      }, {
+        "id" : "87"
+      }, {
+        "id" : "88"
+      }, {
+        "id" : "89"
+      }, {
+        "id" : "90"
+      }, {
+        "id" : "91"
+      }, {
+        "id" : "92"
+      }, {
+        "id" : "93"
+      }, {
+        "id" : "94"
+      }, {
+        "id" : "95"
+      }, {
+        "id" : "96"
+      }, {
+        "id" : "97"
+      }, {
+        "id" : "98"
+      }, {
+        "id" : "99"
+      } ]
+    }, {
+      "automaticLayout" : {
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "containerId" : "25",
+      "description" : "Component view: Review Worker (LangGraph review engine) internals.",
+      "elements" : [ {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "26",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "27",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "28",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "29",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "30",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "31",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "32",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "33",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "34",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "40",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "42",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "43",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "44",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "45",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "03b-Components-ReviewWorker",
+      "name" : "Component View: AI Code Review Agent - Review Worker",
+      "order" : 4,
+      "relationships" : [ {
+        "id" : "110"
+      }, {
+        "id" : "111"
+      }, {
+        "id" : "112"
+      }, {
+        "id" : "113"
+      }, {
+        "id" : "114"
+      }, {
+        "id" : "115"
+      }, {
+        "id" : "116"
+      }, {
+        "id" : "117"
+      }, {
+        "id" : "118"
+      }, {
+        "id" : "119"
+      }, {
+        "id" : "120"
+      }, {
+        "id" : "121"
+      }, {
+        "id" : "122"
+      }, {
+        "id" : "123"
+      }, {
+        "id" : "124"
+      }, {
+        "id" : "125"
+      }, {
+        "id" : "126"
+      }, {
+        "id" : "127"
+      }, {
+        "id" : "128"
+      }, {
+        "id" : "129"
+      }, {
+        "id" : "84"
+      } ]
+    }, {
+      "automaticLayout" : {
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "containerId" : "20",
+      "description" : "Component view: incremental repository and standards indexing.",
+      "elements" : [ {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "21",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "22",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "23",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "24",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "42",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "43",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "44",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "45",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "03c-Components-IndexWorker",
+      "name" : "Component View: AI Code Review Agent - Index Worker",
+      "order" : 5,
+      "relationships" : [ {
+        "id" : "130"
+      }, {
+        "id" : "131"
+      }, {
+        "id" : "132"
+      }, {
+        "id" : "133"
+      }, {
+        "id" : "134"
+      }, {
+        "id" : "135"
+      }, {
+        "id" : "136"
+      }, {
+        "id" : "137"
+      }, {
+        "id" : "138"
+      }, {
+        "id" : "139"
+      } ]
+    }, {
+      "automaticLayout" : {
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "containerId" : "35",
+      "description" : "Component view: authorized voice messages and shared Q&A.",
+      "elements" : [ {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "36",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "37",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "38",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "42",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "43",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "44",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "03d-Components-Voice",
+      "name" : "Component View: AI Code Review Agent - Voice Service",
+      "order" : 6,
+      "relationships" : [ {
+        "id" : "140"
+      }, {
+        "id" : "141"
+      }, {
+        "id" : "142"
+      }, {
+        "id" : "143"
+      }, {
+        "id" : "144"
+      }, {
+        "id" : "145"
+      }, {
+        "id" : "146"
+      }, {
+        "id" : "147"
+      }, {
+        "id" : "148"
+      }, {
+        "id" : "149"
+      }, {
+        "id" : "56"
+      } ]
+    } ],
+    "configuration" : {
+      "branding" : { },
+      "styles" : {
+        "elements" : [ {
+          "background" : "#85bbf0",
+          "color" : "#000000",
+          "tag" : "Component"
+        }, {
+          "background" : "#438dd5",
+          "color" : "#ffffff",
+          "tag" : "Container"
+        }, {
+          "shape" : "Cylinder",
+          "tag" : "Database"
+        }, {
+          "background" : "#8c8c8c",
+          "color" : "#ffffff",
+          "tag" : "External"
+        }, {
+          "background" : "#1f4e79",
+          "color" : "#ffffff",
+          "shape" : "Person",
+          "tag" : "Person"
+        }, {
+          "shape" : "Pipe",
+          "tag" : "Queue"
+        }, {
+          "background" : "#b3261e",
+          "border" : "Dashed",
+          "tag" : "Sandbox"
+        }, {
+          "background" : "#1168bd",
+          "color" : "#ffffff",
+          "tag" : "Software System"
+        }, {
+          "shape" : "WebBrowser",
+          "tag" : "Web Browser"
+        }, {
+          "background" : "#2e7d6b",
+          "tag" : "Worker"
+        } ]
+      },
+      "terminology" : { }
+    },
+    "containerViews" : [ {
+      "automaticLayout" : {
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "description" : "Container view: web app, API, workers, voice service, sandbox, and data stores.",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "8",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "20",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "25",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "35",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "39",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "40",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "41",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "42",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "43",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "44",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "45",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "02-Containers",
+      "name" : "Container View: AI Code Review Agent",
+      "order" : 2,
+      "relationships" : [ {
+        "id" : "51"
+      }, {
+        "id" : "52"
+      }, {
+        "id" : "53"
+      }, {
+        "id" : "54"
+      }, {
+        "id" : "55"
+      }, {
+        "id" : "56"
+      }, {
+        "id" : "57"
+      }, {
+        "id" : "58"
+      }, {
+        "id" : "59"
+      }, {
+        "id" : "60"
+      }, {
+        "id" : "61"
+      }, {
+        "id" : "62"
+      }, {
+        "id" : "63"
+      }, {
+        "id" : "64"
+      }, {
+        "id" : "65"
+      }, {
+        "id" : "66"
+      }, {
+        "id" : "67"
+      }, {
+        "id" : "68"
+      }, {
+        "id" : "69"
+      }, {
+        "id" : "70"
+      }, {
+        "id" : "71"
+      }, {
+        "id" : "72"
+      }, {
+        "id" : "73"
+      }, {
+        "id" : "74"
+      }, {
+        "id" : "75"
+      }, {
+        "id" : "76"
+      }, {
+        "id" : "77"
+      }, {
+        "id" : "78"
+      }, {
+        "id" : "79"
+      }, {
+        "id" : "80"
+      }, {
+        "id" : "81"
+      }, {
+        "id" : "82"
+      }, {
+        "id" : "83"
+      }, {
+        "id" : "84"
+      }, {
+        "id" : "85"
+      } ],
+      "softwareSystemId" : "6"
+    } ],
+    "systemContextViews" : [ {
+      "automaticLayout" : {
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : false
+      },
+      "description" : "System Context: users and external systems around the AI Code Review Agent.",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "enterpriseBoundaryVisible" : true,
+      "key" : "01-SystemContext",
+      "name" : "System Context View: AI Code Review Agent",
+      "order" : 1,
+      "relationships" : [ {
+        "id" : "46"
+      }, {
+        "id" : "47"
+      }, {
+        "id" : "48"
+      }, {
+        "id" : "49"
+      }, {
+        "id" : "50"
+      } ],
+      "softwareSystemId" : "6"
+    } ]
+  }
+}
