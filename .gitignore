@@ -227,3 +227,5 @@ __marimo__/
 
 # Database
 *.sql
+!docs/architecture/database-diagram/*.sql
+!migrations/versions/*.sql
