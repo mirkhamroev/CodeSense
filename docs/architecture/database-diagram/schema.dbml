@@ -1,0 +1,894 @@
+// AI Code Review Agent (AI-APP-06): database schema
+// Paste into https://dbdiagram.io/d to render. Keep this file in docs/architecture/.
+
+Project ai_code_review_agent {
+  database_type: 'PostgreSQL'
+  Note: '''
+    Boundaries
+    - PostgreSQL: relational data, chunk/symbol metadata, full-text search, approvals, LangGraph checkpoints.
+    - Qdrant: embeddings only. Searches are project-scoped and validated against the selected published version and membership before results are returned, including reused chunks. Over-fetch until enough authorized results are found or candidates are exhausted.
+    - MinIO: documents, archives, immutable snapshots, sandbox logs and retained audio. PostgreSQL stores object keys and checksums.
+    - Table groups indicate primary responsibility, not exclusive ownership or separate databases. All services enforce project membership; database constraints enforce the ownership links shown below.
+    - Run generate-schema.sh to export DBML and include PostgreSQL-specific rules from invariants.sql.
+  '''
+}
+
+// ---------- Enums ----------
+
+enum member_role {
+  owner
+  admin
+  reviewer
+  viewer
+}
+
+enum repo_source {
+  git_remote
+  archive
+}
+
+enum job_status {
+  pending
+  running
+  succeeded
+  failed
+}
+
+enum chunk_kind {
+  module
+  class
+  function
+  method
+  config
+  test
+  other
+}
+
+enum edge_type {
+  calls
+  imports
+  inherits
+  tests
+}
+
+enum doc_type {
+  standard
+  adr
+  security_checklist
+}
+
+enum doc_format {
+  pdf
+  markdown
+  txt
+}
+
+enum review_source {
+  pull_request
+  branch_diff
+}
+
+enum review_status {
+  queued
+  running
+  ready_for_review
+  awaiting_approval
+  completed
+  failed
+  stale
+}
+
+enum change_type {
+  added
+  modified
+  deleted
+  renamed
+}
+
+enum finding_severity {
+  info
+  low
+  medium
+  high
+  critical
+}
+
+enum finding_category {
+  bug
+  edge_case
+  concurrency
+  error_handling
+  standards_violation
+  security
+  performance
+}
+
+enum verification_status {
+  confirmed
+  unverified
+  dismissed
+}
+
+enum citation_source {
+  code
+  standard
+}
+
+enum run_purpose {
+  lint
+  static_check
+  test
+  repro
+  patch_check
+}
+
+enum run_status {
+  queued
+  running
+  passed
+  failed
+  timeout
+  oom
+  killed
+  error
+}
+
+enum patch_status {
+  proposed
+  verified
+  unverified
+  approved
+  rejected
+  exported
+  stale
+}
+
+enum approval_action {
+  export_review
+  accept_patch
+  create_commit
+}
+
+enum approval_status {
+  pending
+  approved
+  rejected
+  stale
+}
+
+enum feedback_verdict {
+  valid
+  false_positive
+  duplicate
+}
+
+enum briefing_state {
+  pending
+  available
+  unavailable
+}
+
+enum export_target {
+  download
+  pr_comment
+  branch_commit
+  review_summary
+}
+
+enum export_status {
+  pending
+  running
+  succeeded
+  failed
+  stale
+}
+
+enum voice_turn_status {
+  processing
+  completed
+  stt_failed
+  answer_failed
+}
+
+enum voice_response_type {
+  text
+  voice
+}
+
+// ---------- Access and audit ----------
+
+Table users {
+  id uuid [pk]
+  email varchar(255) [not null, unique]
+  display_name varchar(120)
+  password_hash varchar(255) [note: 'Or external identity provider subject id']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table projects {
+  id uuid [pk]
+  name varchar(120) [not null]
+  owner_id uuid [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (owner_id, name) [unique]
+  }
+}
+
+Table project_members {
+  project_id uuid [not null]
+  user_id uuid [not null]
+  role member_role [not null, default: 'reviewer']
+  added_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (project_id, user_id) [pk]
+    user_id
+  }
+  Note: 'Authorization source of truth: user access to repositories, standards, reviews and audio is checked here.'
+}
+
+Table audit_log {
+  id bigint [pk, increment]
+  project_id uuid
+  user_id uuid
+  action varchar(80) [not null]
+  entity_type varchar(60)
+  entity_id uuid
+  details jsonb
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (project_id, created_at)
+    (entity_type, entity_id)
+  }
+}
+
+// ---------- Repository index ----------
+
+Table repositories {
+  id uuid [pk]
+  project_id uuid [not null]
+  name varchar(200) [not null]
+  source repo_source [not null]
+  remote_url text
+  default_branch varchar(120) [default: 'main']
+  archive_object_key text [note: 'MinIO key when source = archive']
+  credentials_ref varchar(200) [note: 'Reference to a secret store entry. Never the secret itself.']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (project_id, name) [unique]
+    (id, project_id) [unique]
+  }
+}
+
+Table commits {
+  id uuid [pk]
+  repository_id uuid [not null]
+  sha varchar(64) [not null, note: 'Git commit SHA or immutable archive digest for an archive-only revision']
+  parent_sha varchar(64)
+  author varchar(200)
+  message text [note: 'Untrusted input. Sanitized before any LLM call.']
+  committed_at timestamptz
+
+  indexes {
+    (repository_id, sha) [unique]
+    (id, repository_id) [unique]
+  }
+}
+
+Table index_snapshots {
+  id uuid [pk]
+  repository_id uuid [not null]
+  commit_id uuid [not null]
+  snapshot_object_key text [not null, note: 'Immutable MinIO snapshot for sandbox execution']
+  snapshot_checksum varchar(64) [not null]
+  reconciliation_cursor text
+  reconciliation_attempts int [not null, default: 0]
+  status job_status [not null, default: 'pending']
+  chunks_added int [default: 0]
+  chunks_reused int [default: 0]
+  chunks_removed int [default: 0]
+  error text
+  started_at timestamptz
+  finished_at timestamptz
+
+  indexes {
+    (repository_id, commit_id) [unique]
+    (id, repository_id, commit_id) [unique]
+    (id, repository_id) [unique]
+    (repository_id, started_at)
+  }
+  Note: 'Publish only after metadata and vector reconciliation. Failed or pending versions are not visible to retrieval. Stable vector IDs make retries idempotent.'
+}
+
+Table repository_index_scopes {
+  id uuid [pk]
+  repository_id uuid [not null]
+  scope_key text [not null, note: 'Branch or other independently published indexing scope']
+  active_snapshot_id uuid
+  indexes {
+    (repository_id, scope_key) [unique]
+  }
+  Note: 'Switch active_snapshot_id in a PostgreSQL transaction only after reconciliation. Retain referenced snapshots for active reviews and supported historical use.'
+}
+
+Table snapshot_files {
+  id uuid [pk]
+  snapshot_id uuid [not null]
+  path text [not null]
+  content_hash varchar(64) [not null]
+  language varchar(40)
+
+  indexes {
+    (snapshot_id, path) [unique]
+    (snapshot_id, content_hash)
+  }
+  Note: 'Path-to-hash map per snapshot. Diffing two snapshots gives changed, added and deleted files.'
+}
+
+Table code_chunks {
+  checks {
+    `start_line > 0 AND end_line >= start_line`
+  }
+  id uuid [pk]
+  repository_id uuid [not null]
+  path text [not null]
+  symbol_path text [note: 'Fully qualified, e.g. app.billing.InvoiceService.charge']
+  kind chunk_kind [not null]
+  start_line int [not null]
+  end_line int [not null]
+  imports text[]
+  language varchar(40)
+  chunk_hash varchar(64) [not null, note: 'Hash of path + symbol + content. Same hash means the embedding is reused.']
+  vector_id uuid [note: 'Point id in Qdrant']
+  tsv tsvector
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (repository_id, chunk_hash) [unique]
+    (id, repository_id) [unique]
+    (repository_id, symbol_path)
+    (repository_id, path)
+    tsv [name: 'idx_code_chunks_tsv', note: 'GIN full-text index for keyword and symbol search']
+  }
+  Note: 'Structure-aware chunks (Tree-sitter). Immutable: a changed function becomes a new row, so stale references are removed by snapshot membership.'
+}
+
+Table snapshot_chunks {
+  checks {
+    `start_line > 0 AND end_line >= start_line`
+  }
+  snapshot_id uuid [not null]
+  chunk_id uuid [not null]
+  repository_id uuid [not null]
+  start_line int [not null]
+  end_line int [not null]
+
+  indexes {
+    (snapshot_id, chunk_id) [pk]
+    chunk_id
+  }
+  Note: 'Snapshot-specific locations and membership. CHECK start_line > 0 and end_line >= start_line. Retain vectors while any retained snapshot requires them.'
+}
+
+Table symbol_edges {
+  id uuid [pk]
+  repository_id uuid [not null]
+  from_chunk_id uuid [not null]
+  to_chunk_id uuid [note: 'Null when the target is unresolved or external']
+  to_symbol text [not null]
+  edge edge_type [not null]
+
+  indexes {
+    from_chunk_id
+    to_chunk_id
+    (repository_id, to_symbol)
+  }
+  Note: 'Dependency and call graph. Used to find callers, tests and impacted modules.'
+}
+
+// ---------- Standards ----------
+
+Table standards_documents {
+  id uuid [pk]
+  project_id uuid [not null]
+  title varchar(300) [not null]
+  doc_type doc_type [not null]
+  active_version_id uuid
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (id, project_id) [unique]
+    (project_id, doc_type)
+  }
+  Note: 'Logical document. Switch active_version_id transactionally only after section and vector reconciliation.'
+}
+
+Table standards_document_versions {
+  id uuid [pk]
+  document_id uuid [not null]
+  version int [not null]
+  format doc_format [not null]
+  object_key text [not null]
+  content_hash varchar(64) [not null]
+  status job_status [not null, default: 'pending']
+  reconciliation_cursor text
+  reconciliation_attempts int [not null, default: 0]
+  error text
+  uploaded_by uuid
+  created_at timestamptz [not null, default: `now()`]
+  finished_at timestamptz
+  indexes {
+    (document_id, version) [unique]
+    (id, document_id) [unique]
+  }
+  Note: 'Immutable content version. Pending and failed versions remain invisible; retries use stable vector IDs.'
+}
+
+Table standards_sections {
+  id uuid [pk]
+  version_id uuid [not null]
+  position int [not null]
+  heading_path text
+  content text [not null]
+  content_hash varchar(64)
+  vector_id uuid [note: 'Point id in Qdrant']
+  tsv tsvector
+
+  indexes {
+    (version_id, position) [unique]
+    tsv [name: 'idx_standards_sections_tsv', note: 'GIN full-text index']
+  }
+}
+
+// ---------- Reviews and findings ----------
+
+Table reviews {
+  id uuid [pk]
+  project_id uuid [not null]
+  repository_id uuid [not null]
+  snapshot_id uuid [not null, note: 'Immutable snapshot used by this review']
+  previous_review_id uuid [note: 'Earlier review of the same PR (versioned re-review)']
+  source review_source [not null]
+  pr_ref varchar(200)
+  title text
+  base_commit_id uuid
+  head_commit_id uuid [not null]
+  review_config_hash varchar(64) [not null, note: 'Hash of review configuration and relevant standards version set']
+  idempotency_key varchar(64) [not null, unique, note: 'Hash of project, repository, base SHA, head SHA and review configuration hash.']
+  briefing_status briefing_state [not null, default: 'pending']
+  status review_status [not null, default: 'queued']
+  graph_thread_id varchar(100) [unique, note: 'LangGraph thread id']
+  requested_by uuid
+  error text
+  created_at timestamptz [not null, default: `now()`]
+  completed_at timestamptz
+
+  indexes {
+    (project_id, status)
+    (repository_id, pr_ref)
+    (id, repository_id) [unique]
+    (id, project_id) [unique]
+    (id, snapshot_id) [unique]
+  }
+}
+
+Table review_standards_versions {
+  review_id uuid [not null]
+  project_id uuid [not null]
+  document_id uuid [not null]
+  version_id uuid [not null]
+  indexes {
+    (review_id, document_id) [pk]
+  }
+  Note: 'Insert the selected published versions in the same transaction as review creation.'
+}
+
+Table review_files {
+  id uuid [pk]
+  review_id uuid [not null]
+  path text [not null]
+  change_type change_type [not null]
+  additions int [default: 0]
+  deletions int [default: 0]
+  diff_text text
+
+  indexes {
+    (review_id, path) [unique]
+    (id, review_id) [unique]
+  }
+}
+
+Table findings {
+  checks {
+    `start_line > 0 AND end_line >= start_line`
+    `confidence BETWEEN 0 AND 1`
+  }
+  id uuid [pk]
+  review_id uuid [not null]
+  review_file_id uuid
+  path text [not null]
+  start_line int [not null]
+  end_line int [not null]
+  severity finding_severity [not null]
+  category finding_category [not null]
+  title varchar(300) [not null]
+  description text
+  fingerprint varchar(64) [not null, note: 'Hash of path, line range and rule']
+  verification verification_status [not null, default: 'unverified']
+  confidence numeric(3,2)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (review_id, fingerprint) [unique]
+    (review_id, severity)
+    (review_id, path)
+    (id, review_id) [unique]
+  }
+  Note: 'Only confirmed findings are shown and exported. CHECK start_line > 0 and end_line >= start_line and confidence between 0 and 1 when present.'
+}
+
+Table finding_citations {
+  checks {
+    `(source = 'code' AND chunk_id IS NOT NULL AND section_id IS NULL) OR (source = 'standard' AND section_id IS NOT NULL AND chunk_id IS NULL)`
+  }
+  id uuid [pk]
+  finding_id uuid [not null]
+  source citation_source [not null]
+  chunk_id uuid
+  section_id uuid
+  path text
+  start_line int
+  end_line int
+
+  indexes {
+    finding_id
+  }
+  Note: 'CHECK source and target agree: code requires chunk_id only, standard requires section_id only. Preserve cited entities while referenced; validate citation ownership and applicable review version.'
+}
+
+Table feedback {
+  id uuid [pk]
+  finding_id uuid [not null]
+  user_id uuid [not null]
+  verdict feedback_verdict [not null]
+  comment text
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (finding_id, user_id) [unique]
+  }
+  Note: 'Engineer feedback on false positives, used in evaluation and filtering.'
+}
+
+// ---------- Sandbox and patches ----------
+
+Table sandbox_runs {
+  checks {
+    `cpu_limit > 0 AND memory_limit_mb > 0 AND pids_limit > 0 AND timeout_s > 0 AND duration_ms >= 0`
+    `(purpose = 'patch_check') = (patch_id IS NOT NULL) AND (patch_id IS NULL) = (patch_revision_id IS NULL)`
+    `network_mode = 'none'`
+  }
+  id uuid [pk]
+  review_id uuid [not null]
+  snapshot_id uuid [not null]
+  finding_id uuid
+  patch_id uuid
+  patch_revision_id uuid
+  attempt_key uuid [not null, unique, note: 'Stable ID for idempotent recording of one execution attempt']
+  purpose run_purpose [not null]
+  image varchar(200) [not null]
+  command text [not null]
+  status run_status [not null]
+  exit_code int
+  cpu_limit numeric(4,2)
+  memory_limit_mb int
+  pids_limit int
+  timeout_s int
+  network_mode varchar(20) [not null, default: 'none']
+  container_id varchar(100)
+  log_object_key text [note: 'MinIO key of the run logs']
+  duration_ms int
+  started_at timestamptz
+  finished_at timestamptz
+
+  indexes {
+    review_id
+    finding_id
+    patch_revision_id
+  }
+  Note: 'Create queued or running rows before execution, then persist outcome and logs. CHECK limits and duration are positive when present; patch_id and patch_revision_id must both be present for patch_check and both be null otherwise.'
+}
+
+Table patches {
+  checks {
+    `repair_iterations BETWEEN 0 AND 3`
+  }
+  id uuid [pk]
+  finding_id uuid [not null, unique]
+  review_id uuid [not null]
+  status patch_status [not null, default: 'proposed']
+  repair_iterations int [not null, default: 0, note: 'Hard cap of 3']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (review_id, status)
+    (id, review_id) [unique]
+  }
+  Note: 'Create before the first patch check. CHECK repair_iterations between 0 and 3.'
+}
+
+Table patch_revisions {
+  id uuid [pk]
+  patch_id uuid [not null]
+  revision int [not null]
+  diff_text text [not null]
+  content_hash varchar(64) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (patch_id, revision) [unique]
+    (id, patch_id) [unique]
+  }
+  Note: 'Immutable content checked by each sandbox run. Approval and export must reference the exact approved revision.'
+}
+
+// ---------- Approval, export and checkpoints ----------
+
+Table approvals {
+  checks {
+    `(action = 'export_review') = (patch_id IS NULL) AND (patch_id IS NULL) = (patch_revision_id IS NULL)`
+  }
+  id uuid [pk]
+  review_id uuid [not null]
+  patch_id uuid
+  patch_revision_id uuid
+  action approval_action [not null]
+  status approval_status [not null, default: 'pending']
+  graph_thread_id varchar(100)
+  reason text
+  requested_at timestamptz [not null, default: `now()`]
+  decided_by uuid
+  decided_at timestamptz
+
+  indexes {
+    (patch_id, action) [unique]
+    (review_id, status)
+  }
+  Note: 'Durable decision. PostgreSQL export includes a partial unique index on (review_id, action) WHERE patch_id IS NULL. CHECK patch actions reference a revision belonging to patch_id and review_id; export_review has no patch revision. Enforce ownership using composite foreign keys.'
+}
+
+Table outbox_events {
+  checks {
+    `attempt_count >= 0`
+  }
+  id uuid [pk]
+  event_type varchar(100) [not null]
+  aggregate_id uuid [not null]
+  payload jsonb [not null]
+  created_at timestamptz [not null, default: `now()`]
+  published_at timestamptz
+  attempt_count int [not null, default: 0]
+  next_attempt_at timestamptz
+  lease_owner varchar(200)
+  lease_until timestamptz
+  last_error text
+  indexes {
+    (published_at, next_attempt_at)
+  }
+  Note: 'Write resume and approved-export events atomically with the approval decision. Publisher delivers at least once; consumers deduplicate by event ID.'
+}
+
+Table exports {
+  checks {
+    `attempt_count >= 0`
+  }
+  id uuid [pk]
+  approval_id uuid [not null, unique]
+  target export_target [not null]
+  download_object_key text [note: 'Approved archive artifact in MinIO for download targets']
+  external_ref text [note: 'Comment URL or branch/commit reference']
+  status export_status [not null, default: 'pending']
+  remote_marker varchar(200) [not null, unique, note: 'Stable marker reconciled with Git before retry']
+  attempt_count int [not null, default: 0]
+  last_attempt_at timestamptz
+  last_error text
+  completed_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  Note: 'Created only for approved items. One export per approval. Remote reconciliation is required after an uncertain response; DB uniqueness alone cannot ensure exactly-once Git effects.'
+}
+
+Table graph_checkpoints {
+  thread_id varchar(100) [not null]
+  checkpoint_ns varchar(100) [not null, default: '']
+  checkpoint_id varchar(100) [not null]
+  parent_checkpoint_id varchar(100)
+  checkpoint jsonb [not null]
+  metadata jsonb
+
+  indexes {
+    (thread_id, checkpoint_ns, checkpoint_id) [pk]
+  }
+  Note: 'Managed by the LangGraph Postgres checkpointer, so the exact layout is defined by the library. thread_id = reviews.graph_thread_id.'
+}
+
+// ---------- Audio and voice ----------
+
+Table audio_briefings {
+  id uuid [pk]
+  review_id uuid [not null]
+  object_key text [not null, note: 'MinIO key of the audio file']
+  duration_s numeric(8,2)
+  voice varchar(60)
+  script_hash varchar(64) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (review_id, script_hash) [unique]
+  }
+}
+
+Table voice_sessions {
+  id uuid [pk]
+  review_id uuid [not null]
+  user_id uuid [not null]
+  started_at timestamptz [not null, default: `now()`]
+  ended_at timestamptz
+  last_activity_at timestamptz [not null, default: `now()`]
+  expires_at timestamptz
+  end_reason varchar(40)
+}
+
+Table voice_turns {
+  checks {
+    `turn_index >= 0 AND stt_ms >= 0 AND retrieval_ms >= 0 AND llm_ms >= 0 AND tts_ms >= 0 AND total_ms >= 0`
+    `status <> 'completed' OR (answer_text IS NOT NULL AND transcript IS NOT NULL)`
+  }
+  id uuid [pk]
+  session_id uuid [not null]
+  turn_index int [not null]
+  transcript text
+  answer_text text
+  requested_response voice_response_type [not null]
+  status voice_turn_status [not null, default: 'processing']
+  audio_object_key text [note: 'Optional retained generated response']
+  error_stage varchar(40)
+  error_detail text
+  stt_ms int
+  retrieval_ms int
+  llm_ms int
+  tts_ms int
+  total_ms int
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (session_id, turn_index) [unique]
+  }
+  Note: 'Persist completed text even when optional TTS fails. CHECK turn_index and all durations are nonnegative when present. Error stage distinguishes STT, answer generation and TTS failures.'
+}
+
+// ---------- Table groups (boundaries) ----------
+
+TableGroup shared_access_and_audit {
+  users
+  projects
+  project_members
+  audit_log
+}
+
+TableGroup index_worker_repository {
+  repositories
+  commits
+  index_snapshots
+  repository_index_scopes
+  snapshot_files
+  code_chunks
+  snapshot_chunks
+  symbol_edges
+}
+
+TableGroup index_worker_standards {
+  standards_documents
+  standards_document_versions
+  standards_sections
+}
+
+TableGroup review_worker {
+  review_standards_versions
+  reviews
+  review_files
+  findings
+  finding_citations
+  feedback
+}
+
+TableGroup review_worker_sandbox_evidence {
+  sandbox_runs
+  patches
+  patch_revisions
+}
+
+TableGroup api_approval_and_export_worker {
+  approvals
+  exports
+  outbox_events
+}
+
+TableGroup review_worker_checkpointing {
+  graph_checkpoints
+}
+
+TableGroup voice_and_briefing {
+  audio_briefings
+  voice_sessions
+  voice_turns
+}
+
+// ---------- Relationships ----------
+
+Ref: projects.owner_id > users.id [delete: restrict]
+Ref: project_members.project_id > projects.id [delete: cascade]
+Ref: project_members.user_id > users.id [delete: cascade]
+Ref: audit_log.project_id > projects.id
+Ref: audit_log.user_id > users.id
+
+Ref: repositories.project_id > projects.id [delete: cascade]
+Ref: commits.repository_id > repositories.id [delete: cascade]
+Ref: index_snapshots.repository_id > repositories.id [delete: cascade]
+Ref: index_snapshots.(commit_id, repository_id) > commits.(id, repository_id)
+Ref: repository_index_scopes.(active_snapshot_id, repository_id) > index_snapshots.(id, repository_id)
+Ref: snapshot_files.snapshot_id > index_snapshots.id [delete: cascade]
+Ref: code_chunks.repository_id > repositories.id [delete: cascade]
+Ref: snapshot_chunks.(snapshot_id, repository_id) > index_snapshots.(id, repository_id) [delete: cascade]
+Ref: snapshot_chunks.(chunk_id, repository_id) > code_chunks.(id, repository_id)
+Ref: symbol_edges.repository_id > repositories.id [delete: cascade]
+Ref: symbol_edges.from_chunk_id > code_chunks.id [delete: cascade]
+Ref: symbol_edges.to_chunk_id > code_chunks.id [delete: set null]
+
+Ref: standards_documents.project_id > projects.id [delete: cascade]
+Ref: standards_document_versions.document_id > standards_documents.id [delete: cascade]
+Ref: standards_documents.(active_version_id, id) > standards_document_versions.(id, document_id)
+Ref: standards_document_versions.uploaded_by > users.id
+Ref: standards_sections.version_id > standards_document_versions.id [delete: cascade]
+
+Ref: reviews.project_id > projects.id [delete: cascade]
+Ref: reviews.(repository_id, project_id) > repositories.(id, project_id)
+Ref: reviews.(snapshot_id, repository_id, head_commit_id) > index_snapshots.(id, repository_id, commit_id)
+Ref: review_standards_versions.(review_id, project_id) > reviews.(id, project_id)
+Ref: review_standards_versions.(document_id, project_id) > standards_documents.(id, project_id)
+Ref: review_standards_versions.(version_id, document_id) > standards_document_versions.(id, document_id)
+Ref: reviews.previous_review_id > reviews.id
+Ref: reviews.(base_commit_id, repository_id) > commits.(id, repository_id)
+Ref: reviews.(head_commit_id, repository_id) > commits.(id, repository_id)
+Ref: reviews.requested_by > users.id
+Ref: review_files.review_id > reviews.id [delete: cascade]
+Ref: findings.review_id > reviews.id [delete: cascade]
+Ref: findings.(review_file_id, review_id) > review_files.(id, review_id)
+Ref: finding_citations.finding_id > findings.id [delete: cascade]
+Ref: finding_citations.chunk_id > code_chunks.id
+Ref: finding_citations.section_id > standards_sections.id
+Ref: feedback.finding_id > findings.id [delete: cascade]
+Ref: feedback.user_id > users.id
+
+Ref: sandbox_runs.(review_id, snapshot_id) > reviews.(id, snapshot_id) [delete: cascade]
+Ref: sandbox_runs.(finding_id, review_id) > findings.(id, review_id)
+Ref: sandbox_runs.(patch_id, review_id) > patches.(id, review_id)
+Ref: sandbox_runs.(patch_revision_id, patch_id) > patch_revisions.(id, patch_id)
+Ref: patches.(finding_id, review_id) > findings.(id, review_id) [delete: cascade]
+Ref: patches.review_id > reviews.id [delete: cascade]
+Ref: patch_revisions.patch_id > patches.id [delete: cascade]
+
+Ref: approvals.review_id > reviews.id [delete: cascade]
+Ref: approvals.(patch_id, review_id) > patches.(id, review_id)
+Ref: approvals.(patch_revision_id, patch_id) > patch_revisions.(id, patch_id)
+Ref: approvals.decided_by > users.id
+Ref: exports.approval_id > approvals.id
+Ref: graph_checkpoints.thread_id > reviews.graph_thread_id
+
+Ref: audio_briefings.review_id > reviews.id [delete: cascade]
+Ref: voice_sessions.review_id > reviews.id [delete: cascade]
+Ref: voice_sessions.user_id > users.id
+Ref: voice_turns.session_id > voice_sessions.id [delete: cascade]
