@@ -1,6 +1,6 @@
 -- SQL dump generated using DBML (dbml.dbdiagram.io)
 -- Database: PostgreSQL
--- Generated at: 2026-11-30T05:39:20.307Z
+-- Generated at: 2026-11-30T11:47:37.172Z
 
 CREATE TYPE "member_role" AS ENUM (
   'owner',
@@ -567,6 +567,41 @@ CREATE TABLE "voice_turns" (
   CHECK (status <> 'completed' OR (answer_text IS NOT NULL AND transcript IS NOT NULL))
 );
 
+CREATE TABLE "browser_sessions" (
+  "digest" text PRIMARY KEY,
+  "user_id" uuid NOT NULL,
+  "expires_at" timestamptz NOT NULL DEFAULT (now() + interval '12 hours')
+);
+
+CREATE TABLE "service_jobs" (
+  "id" uuid PRIMARY KEY,
+  "owner_id" uuid NOT NULL,
+  "project_id" uuid,
+  "kind" text NOT NULL,
+  "payload" jsonb NOT NULL,
+  "status" text NOT NULL DEFAULT 'queued',
+  "result" jsonb,
+  "attempts" int NOT NULL DEFAULT 0,
+  "available_at" timestamptz NOT NULL DEFAULT (now()),
+  "created_at" timestamptz NOT NULL DEFAULT (now())
+);
+
+CREATE TABLE "job_checkpoints" (
+  "job_id" uuid NOT NULL,
+  "checkpoint_id" text NOT NULL,
+  "checkpoint" jsonb NOT NULL,
+  PRIMARY KEY ("job_id", "checkpoint_id")
+);
+
+CREATE TABLE "review_decisions" (
+  "review_id" uuid NOT NULL,
+  "artifact" text NOT NULL,
+  "actor" uuid NOT NULL,
+  "decision" text NOT NULL,
+  "decided_at" timestamptz NOT NULL DEFAULT (now()),
+  PRIMARY KEY ("review_id", "artifact")
+);
+
 CREATE UNIQUE INDEX ON "projects" ("owner_id", "name");
 
 CREATE INDEX ON "project_members" ("user_id");
@@ -676,6 +711,10 @@ CREATE INDEX ON "outbox_events" ("published_at", "next_attempt_at");
 CREATE UNIQUE INDEX ON "audio_briefings" ("review_id", "script_hash");
 
 CREATE UNIQUE INDEX ON "voice_turns" ("session_id", "turn_index");
+
+CREATE INDEX "service_queue" ON "service_jobs" ("kind", "status", "available_at");
+
+CREATE INDEX "service_jobs_project_history" ON "service_jobs" ("project_id", "created_at");
 
 COMMENT ON COLUMN "users"."password_hash" IS 'Or external identity provider subject id';
 
@@ -884,6 +923,18 @@ ALTER TABLE "voice_sessions" ADD FOREIGN KEY ("review_id") REFERENCES "reviews" 
 ALTER TABLE "voice_sessions" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "voice_turns" ADD FOREIGN KEY ("session_id") REFERENCES "voice_sessions" ("id") ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "browser_sessions" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "service_jobs" ADD FOREIGN KEY ("owner_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "service_jobs" ADD FOREIGN KEY ("project_id") REFERENCES "projects" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "job_checkpoints" ADD FOREIGN KEY ("job_id") REFERENCES "service_jobs" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "review_decisions" ADD FOREIGN KEY ("review_id") REFERENCES "service_jobs" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "review_decisions" ADD FOREIGN KEY ("actor") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 -- PostgreSQL rules that the DBML exporter cannot express.
 -- A published version may be retired by moving the active pointer. Its successful
 -- reconciliation remains true for reviews pinned to that version.

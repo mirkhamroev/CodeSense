@@ -1,4 +1,5 @@
 """Durable service jobs and hashed browser sessions."""
+
 from alembic import op
 
 revision = "002"
