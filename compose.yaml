@@ -1,0 +1,110 @@
+x-app: &app
+  build: .
+  image: codesense-app:local
+  environment: &app-env
+    DATABASE_URL: ${DATABASE_URL:-}
+    CODESENSE_CREDENTIAL_KEY: ${CODESENSE_CREDENTIAL_KEY:-}
+    ZEHN_API_KEY: ${ZEHN_API_KEY:-}
+    ZEHN_LLM_MODEL: ${ZEHN_LLM_MODEL:-glm-5.3-flash}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    GITHUB_OWNER_ID: ${GITHUB_OWNER_ID:-}
+    GITHUB_REPOSITORY: ${GITHUB_REPOSITORY:-}
+    GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    MINIO_PASSWORD: ${MINIO_PASSWORD:-codesense_dev}
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+    redis: {condition: service_started}
+    minio: {condition: service_started}
+    qdrant: {condition: service_started}
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: codesense
+      POSTGRES_PASSWORD: codesense_dev
+      POSTGRES_DB: codesense
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codesense -d codesense"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    <<: *app
+    command: alembic upgrade head
+    depends_on:
+      db: {condition: service_healthy}
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redis_data:/data]
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    volumes: [vectors:/qdrant/storage]
+  minio:
+    build: {context: deploy, dockerfile: minio.Dockerfile}
+    image: codesense-minio:local
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: codesense
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-codesense_dev}
+    volumes: [objects:/data]
+  api:
+    <<: *app
+    environment:
+      <<: *app-env
+      CODESENSE_ADMIN_USER_ID: ${CODESENSE_ADMIN_USER_ID:-}
+      GOOGLE_OAUTH_CALLBACK_URL: ${GOOGLE_OAUTH_CALLBACK_URL:-http://localhost:8080/auth/google/callback}
+      GITHUB_OAUTH_CLIENT_ID: ${GITHUB_OAUTH_CLIENT_ID:-}
+      GITHUB_OAUTH_CLIENT_SECRET: ${GITHUB_OAUTH_CLIENT_SECRET:-}
+      GITHUB_OAUTH_CALLBACK_URL: ${GITHUB_OAUTH_CALLBACK_URL:-http://localhost:8080/auth/github/callback}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/ready',timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  index-worker:
+    <<: *app
+    command: python -m codesense.workers.consumer index
+  review-worker:
+    <<: *app
+    command: python -m codesense.workers.consumer review
+  export-worker:
+    <<: *app
+    command: python -m codesense.workers.consumer export
+  voice:
+    <<: *app
+    build: {context: ., target: voice}
+    image: codesense-voice:local
+    command: uvicorn codesense.services.voice:app --host 0.0.0.0
+  sandbox-manager:
+    image: codesense-app:local
+    command: uvicorn codesense.sandbox_manager.app:app --host 0.0.0.0
+    volumes: [/var/run/docker.sock:/var/run/docker.sock]
+    depends_on:
+      sandbox-runner: {condition: service_completed_successfully}
+  sandbox-runner:
+    entrypoint: ["python", "-V"]
+    image: codesense-runner:local
+    build: {context: deploy, dockerfile: runner.Dockerfile}
+    network_mode: none
+  proxy:
+    build: ./web
+    image: codesense-web:local
+    depends_on:
+      api: {condition: service_healthy, restart: true}
+      voice: {condition: service_started, restart: true}
+    ports: ["127.0.0.1:8080:80"]
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  vectors:
+  redis_data:
+  objects:
+  postgres_data:

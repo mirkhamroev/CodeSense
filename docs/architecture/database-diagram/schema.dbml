@@ -892,3 +892,47 @@ Ref: audio_briefings.review_id > reviews.id [delete: cascade]
 Ref: voice_sessions.review_id > reviews.id [delete: cascade]
 Ref: voice_sessions.user_id > users.id
 Ref: voice_turns.session_id > voice_sessions.id [delete: cascade]
+
+// Runtime service tables added by migrations 002–005.
+Table browser_sessions {
+  digest text [pk]
+  user_id uuid [not null, ref: > users.id]
+  expires_at timestamptz [not null, default: `now() + interval '12 hours'`]
+}
+
+Table service_jobs {
+  id uuid [pk]
+  owner_id uuid [not null, ref: > users.id]
+  project_id uuid [ref: > projects.id]
+  kind text [not null]
+  payload jsonb [not null]
+  status text [not null, default: 'queued']
+  result jsonb
+  attempts int [not null, default: 0]
+  available_at timestamptz [not null, default: `now()`]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (kind,status,available_at) [name: "service_queue"]
+    (project_id,created_at) [name: "service_jobs_project_history"]
+  }
+}
+
+Table job_checkpoints {
+  job_id uuid [not null, ref: > service_jobs.id]
+  checkpoint_id text [not null]
+  checkpoint jsonb [not null]
+  indexes {
+    (job_id, checkpoint_id) [pk]
+  }
+}
+
+Table review_decisions {
+  review_id uuid [not null, ref: > service_jobs.id]
+  artifact text [not null]
+  actor uuid [not null, ref: > users.id]
+  decision text [not null]
+  decided_at timestamptz [not null, default: `now()`]
+  indexes {
+    (review_id, artifact) [pk]
+  }
+}
