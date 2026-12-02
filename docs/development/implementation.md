@@ -26,3 +26,34 @@ Keep hosted model, embedding, Git and speech API credentials empty in the distri
 - [C4 container model](../architecture/c4-diagram/workspace.dsl)
 - [Service responsibilities](../architecture/c4-diagram/explanation.md)
 - [Workflow sequences](../architecture/sequence-diagrams/)
+
+## Implementation and verification record
+
+| Boundary | Runtime entry point | Evidence |
+| --- | --- | --- |
+| Browser and Nginx | `web/index.html`, `web/app.js`, `deploy/nginx.conf` | Proxy smoke test, JavaScript syntax check |
+| API and migrations | `codesense.main:app`, `alembic upgrade head` | Registration, login, archive upload, review, approval and download in Compose |
+| Index worker and storage | `python -m codesense.workers.consumer index`, MinIO, Qdrant | Archive retrieval tested with local storage. Hosted embeddings require a key. |
+| Review worker and queue | `python -m codesense.workers.consumer review`, Redis, PostgreSQL | Seeded reviews, result persistence and duplicate submission tested |
+| Review graph | `codesense.review.workflow.review_graph` | Graph unit test and local review fixture |
+| Sandbox manager and per-job runner | `codesense.sandbox_manager.app:app`, `deploy/check.py` | Syntax error and Python unit-test regressions detected inside Docker |
+| Export worker | `python -m codesense.workers.consumer export` | Approved JSON artifact downloaded and compared with review output |
+| Voice | `codesense.services.voice:app` | WebSocket transcription, answer and audio delivery tested with mocked providers |
+
+Private reviews use the authenticated account namespace. Shared projects use an explicit project header and membership checks on HTTP and WebSocket access. The acceptance suite verifies a viewer can inspect a shared review and only a reviewer or owner can approve an export. PostgreSQL stores decisions independently for summary, patch and commit exports.
+
+The six-case evaluation, reproduction commands and optional local TLS configuration are in the README. Provider doubles exercise the external interfaces without credentials. Live provider quality, network latency and writes to an actual hosted repository require a separately configured environment.
+
+## Requirements audit
+
+| Requirement | Implemented behavior | Acceptance evidence |
+| --- | --- | --- |
+| Source intake and versioning | ZIP and GitHub head snapshots, pinned PR diffs, content-addressed archive keys, versioned standards, stable review IDs | Local smoke test, repeated archive import, mocked GitHub PR |
+| Context retrieval | Python symbol and import metadata, keyword candidates, optional embedding search, rank fusion and pinned standards passages | Chunk and reranking unit tests, actual Qdrant search with test embeddings, six seeded reviews |
+| Verification and repair | Independent non-root runners, static checks, Python test discovery, bounded corrective patches, preserved test files and immutable verification output | Syntax and logic regression fixtures, actual CPU/memory/PID/network limits and timeout, mocked repair accepted only after sandbox checks |
+| Review and approval | Changed-file tree, side-by-side diffs, inline findings, severity, standard citations, logs, review feedback, per-revision approval or rejection | Browser test through inline finding and pending decision at mobile width, permission tests and approved artifact comparison |
+| Access control | Private accounts and shared projects, read-only viewers, reviewer writes, project-scoped artifacts and session checks | Nonmember denial, private namespace isolation, role change and shared export in Compose |
+| Voice and chat | Authorized retrieval for follow-up questions, stored briefings, signed audio links, HTTP recordings and interruptible WebSocket turns | Mocked transcription, retrieval-backed answer and synthesis across five voice turns |
+| Deliverables | Editable architecture sources, migrations, container stack, offline suite, seeded evaluation, README walkthrough | DBML compiled to SQL, Compose configuration validated, unit and integration suites run |
+
+Python is the execution target of the bundled sandbox. Other text formats can contribute retrieval context. The seeded benchmark measures the bundled checks. Hosted voice latency and model quality need a credentialed evaluation. The separately labeled stretch goals in the product brief are optional.
