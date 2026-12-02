@@ -229,3 +229,5 @@ __marimo__/
 *.sql
 !docs/architecture/database-diagram/*.sql
 !migrations/versions/*.sql
+
+web/node_modules/

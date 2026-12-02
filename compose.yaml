@@ -1,8 +1,12 @@
 x-app: &app
   build: .
   image: codesense-app:local
-  environment:
+  environment: &app-env
     DATABASE_URL: postgresql+psycopg://codesense:codesense_dev@db/codesense
+    CODESENSE_CREDENTIAL_KEY: ${CODESENSE_CREDENTIAL_KEY:-}
+    ZEHN_API_KEY: ${ZEHN_API_KEY:-}
+    ZEHN_LLM_MODEL: ${ZEHN_LLM_MODEL:-glm-5.3-flash}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     GITHUB_OWNER_ID: ${GITHUB_OWNER_ID:-}
     GITHUB_REPOSITORY: ${GITHUB_REPOSITORY:-}
@@ -43,7 +47,8 @@ services:
     image: qdrant/qdrant:v1.14.1
     volumes: [vectors:/qdrant/storage]
   minio:
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    build: {context: deploy, dockerfile: minio.Dockerfile}
+    image: codesense-minio:local
     command: server /data
     environment:
       MINIO_ROOT_USER: codesense
@@ -51,34 +56,52 @@ services:
     volumes: [objects:/data]
   api:
     <<: *app
+    environment:
+      <<: *app-env
+      CODESENSE_ADMIN_USER_ID: ${CODESENSE_ADMIN_USER_ID:-}
+      GOOGLE_OAUTH_CALLBACK_URL: ${GOOGLE_OAUTH_CALLBACK_URL:-http://localhost:8080/auth/google/callback}
+      GITHUB_OAUTH_CLIENT_ID: ${GITHUB_OAUTH_CLIENT_ID:-}
+      GITHUB_OAUTH_CLIENT_SECRET: ${GITHUB_OAUTH_CLIENT_SECRET:-}
+      GITHUB_OAUTH_CALLBACK_URL: ${GITHUB_OAUTH_CALLBACK_URL:-http://localhost:8080/auth/github/callback}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/ready',timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
   index-worker:
     <<: *app
-    command: python -m codesense.worker index
+    command: python -m codesense.workers.consumer index
   review-worker:
     <<: *app
-    command: python -m codesense.worker review
+    command: python -m codesense.workers.consumer review
   export-worker:
     <<: *app
-    command: python -m codesense.worker export
+    command: python -m codesense.workers.consumer export
   voice:
     <<: *app
-    command: uvicorn codesense.voice:app --host 0.0.0.0
+    build: {context: ., target: voice}
+    image: codesense-voice:local
+    command: uvicorn codesense.services.voice:app --host 0.0.0.0
   sandbox-manager:
     image: codesense-app:local
-    command: uvicorn codesense.sandbox:app --host 0.0.0.0
+    command: uvicorn codesense.sandbox_manager.app:app --host 0.0.0.0
     volumes: [/var/run/docker.sock:/var/run/docker.sock]
+    depends_on:
+      sandbox-runner: {condition: service_completed_successfully}
   sandbox-runner:
-    profiles: [build-runner]
+    entrypoint: ["python", "-V"]
     image: codesense-runner:local
     build: {context: deploy, dockerfile: runner.Dockerfile}
     network_mode: none
   proxy:
-    image: nginx:alpine
-    depends_on: [api, voice]
+    build: ./web
+    image: codesense-web:local
+    depends_on:
+      api: {condition: service_healthy, restart: true}
+      voice: {condition: service_started, restart: true}
     ports: ["127.0.0.1:8080:80"]
     volumes:
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./web:/usr/share/nginx/html:ro
 
 volumes:
   vectors:
