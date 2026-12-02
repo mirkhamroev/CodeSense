@@ -231,3 +231,4 @@ __marimo__/
 !migrations/versions/*.sql
 
 web/node_modules/
+docs/api-guidance/aiaas-guide.html
