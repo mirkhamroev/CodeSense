@@ -148,3 +148,19 @@ Resume from the last **durable** checkpoint. A node may execute again if the pro
 - **Approval interrupt:** the worker is released while waiting. The API's transaction and outbox are responsible for durable decisions and resume delivery; the graph reloads decisions on every resume.
 
 The generic failure path applies to required review processing after its retry budget is exhausted. It records a failure and supports manual retry. Briefing failure is handled separately and does not fail the review.
+
+## Local implementation
+
+The local graph materializes the verified report before asking for a decision. PostgreSQL stores each completed node and each reserved patch slot. The API and export worker handle the human decision after graph execution. This lets the browser display results while a decision is pending.
+
+```mermaid
+flowchart LR
+    A[Retrieve pinned context] --> B[Sandbox verification]
+    B --> C[Analyze evidence]
+    C --> D[Propose and verify bounded repairs]
+    D --> E[Persist report]
+    E --> F{Decision for this revision and artifact}
+    F -->|Reject| G[Persist rejection]
+    F -->|Approve| H[Persist approval and export job in one transaction]
+    H --> I[Export worker]
+```

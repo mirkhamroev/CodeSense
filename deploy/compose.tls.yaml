@@ -1,0 +1,8 @@
+services:
+  proxy:
+    ports:
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ${TLS_CERTIFICATE:?Set TLS_CERTIFICATE to a PEM certificate}:/etc/nginx/tls/fullchain.pem:ro
+      - ${TLS_PRIVATE_KEY:?Set TLS_PRIVATE_KEY to a PEM key}:/etc/nginx/tls/privkey.pem:ro
+      - ./deploy/tls.conf:/etc/nginx/conf.d/tls.conf:ro

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fafafa" />
+    <title>CodeSense · Review workspace</title>
+    <link rel="stylesheet" href="/workspace.css" />
+    <script type="module" src="/src/main.tsx"></script>
+  </head>
+  <body>
+    <aside class="rail" id="workspaceRail">
+      <a class="brand" href="#workspace" aria-label="CodeSense" title="CodeSense"
+        ><span class="brandmark" aria-hidden="true">⋈</span><span class="rail-label">CodeSense</span></a
+      >
+      <nav aria-label="Workspace navigation">
+        <a href="#workspace" aria-label="Review workspace" title="Review workspace"
+          ><span aria-hidden="true">▦</span><span class="rail-label">Review workspace</span></a
+        >
+        <a href="#repositories" aria-label="Repositories" title="Repositories"
+          ><span aria-hidden="true">⑂</span><span class="rail-label">Repositories</span></a
+        >
+        <a href="#activity" aria-label="Review history" title="Review history"><span aria-hidden="true">◷</span><span class="rail-label">Review history</span></a>
+      </nav>
+      <section id="sidebarProjects" class="sidebar-projects" aria-labelledby="sidebarProjectsHeading" hidden>
+        <div class="sidebar-projects-title">
+          <h2 id="sidebarProjectsHeading">Projects</h2>
+          <a class="new-project" href="#account" aria-label="Manage projects" title="Manage projects">+</a>
+        </div>
+        <div id="sidebarProjectList" aria-label="Available projects"></div>
+      </section>
+      <a class="rail-account" href="#account" aria-label="Account" title="Account"
+        ><span class="avatar" aria-hidden="true">◎</span
+        ><span id="accountLabel" class="rail-label">Account</span></a
+      >
+    </aside>
+    <main>
+      <header>
+        <button type="button" id="toggleRail" aria-controls="workspaceRail" aria-expanded="false">
+          <span class="sidebar-toggle-icon" aria-hidden="true"></span>
+        </button>
+        <div class="crumb">
+          <span>CodeSense</span> / <b id="crumb">Workspace</b>
+        </div>
+        <a href="#account" class="signin" id="sessionLink">Sign in ↗</a>
+      </header>
+      <div class="content">
+        <aside id="errorNotice" aria-label="Error notification" hidden>
+          <span role="alert" id="errorMessage"></span>
+          <button type="button" id="dismissError" aria-label="Dismiss error">Dismiss</button>
+        </aside>
+        <div id="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+        <section data-panel="workspace">
+          <div id="review-desk"></div>
+          <div id="standardsTools">
+            <details class="options">
+              <summary>Review standards</summary>
+              <label for="standards">Review guidance</label
+              ><textarea id="standards" rows="2"></textarea
+              ><label for="standardFile">Standards document</label
+              ><input
+                id="standardFile"
+                type="file"
+                accept=".pdf,.md,.txt"
+              /><button id="uploadStandard">Attach standard</button
+              ><output id="standardTitle"></output>
+            </details>
+          </div>
+          <article id="resultCard" hidden>
+            <h2>Review report</h2>
+            <dl id="reviewSummary" class="review-summary"></dl>
+            <div id="reviewCoverage"></div>
+            <h3>Findings</h3>
+            <div id="findingList"></div>
+            <pre id="citation"></pre>
+            <section class="report-briefing" aria-labelledby="briefingHeading">
+              <h3 id="briefingHeading">Voice briefing</h3>
+              <button type="button" id="brief">Play briefing</button>
+              <div id="waveform"></div>
+              <audio controls id="briefingPlayer" aria-label="Review briefing" hidden></audio>
+            </section>
+            <section id="files" class="report-changes" aria-label="Changed files" hidden></section>
+            <details id="suggestionPanel" class="options" hidden>
+              <summary>Unverified model suggestions</summary>
+              <div id="suggestions" class="model-markdown"></div>
+            </details>
+            <details class="options">
+              <summary>Sandbox log</summary>
+              <pre id="sandboxLog"></pre>
+            </details>
+            <details class="options" id="patchPanel" hidden>
+              <summary>Proposed patch</summary>
+              <pre id="proposedPatch"></pre>
+              <div class="actions">
+                <button id="patch">Approve patch download</button>
+                <button id="commit">Approve GitHub branch</button>
+              </div>
+            </details>
+            <details class="options">
+              <summary>Review evidence</summary>
+              <div id="reviewEvidence"></div>
+            </details>
+            <details class="options">
+              <summary>Feedback and approvals</summary>
+              <label for="verdict">Review feedback</label>
+              <select id="verdict">
+                <option value="valid">Valid</option>
+                <option value="false_positive">False positive</option>
+                <option value="duplicate">Duplicate</option>
+              </select>
+              <div class="actions">
+                <button id="sendFeedback">Save feedback</button>
+                <button id="approve">Approve summary download</button>
+              </div>
+              <label for="decisionType">Reject an action</label>
+              <select id="decisionType">
+                <option value="summary">Review summary</option>
+                <option value="patch">Patch download</option>
+                <option value="commit">GitHub commit</option>
+              </select>
+              <div class="actions">
+                <button id="reject">Reject selected action</button>
+                <output id="decisions"></output>
+              </div>
+            </details>
+          </article>
+        </section>
+        <section data-panel="repositories" hidden>
+          <div class="intro">
+            <div>
+              <h1>Repositories</h1>
+              <p>Index the head revision you want to review.</p>
+            </div>
+          </div>
+          <div class="twins">
+            <article>
+              <h2>Upload a snapshot</h2>
+              <label for="archive">Repository ZIP (up to 100 MB)</label
+              ><input id="archive" type="file" accept=".zip" />
+              <label><input id="archiveSemantic" type="checkbox" checked /> Use AI embeddings</label>
+              <button
+                id="index"
+                class="primary"
+              >
+                Index ZIP →
+              </button>
+            </article>
+            <article>
+              <h2>Connect GitHub</h2>
+              <label for="gitRepository"
+                >GitHub repository URL or owner/repository</label
+              ><input
+                id="gitRepository"
+                placeholder="https://github.com/owner/repository"
+                autocapitalize="none"
+                spellcheck="false"
+              /><label for="gitRef">Branch or SHA</label
+              ><input id="gitRef" placeholder="Default branch" /><button
+                id="importGit"
+                class="primary"
+              >
+                Index repository →
+              </button>
+            </article>
+          </div>
+          <output id="indexed"></output>
+          <article>
+            <h2>Indexed snapshots</h2>
+            <button id="listRepositories">Load snapshots</button
+            ><label for="snapshotList">Repository revision</label
+            ><select id="snapshotList"></select
+            ><button id="selectRepository">Use snapshot</button>
+          </article>
+          <a class="back" href="#workspace">Return to workspace →</a>
+        </section>
+        <section data-panel="activity" hidden>
+          <div class="intro"><h1>Review history</h1></div>
+          <article>
+            <div class="history-heading">
+              <h2 id="historyWorkspace">Saved reviews</h2>
+              <button type="button" id="history">Refresh</button>
+            </div>
+            <p id="historyStatus" role="status"></p>
+            <ul id="historyList" class="history-list"></ul>
+            <nav id="historyPages" class="history-pages" aria-label="Review history pages" hidden>
+              <button type="button" id="historyPrevious">Previous</button>
+              <span id="historyPage">Page 1</span>
+              <button type="button" id="historyNext">Next</button>
+            </nav>
+          </article>
+        </section>
+        <section data-panel="account" hidden>
+          <div class="auth-layout" id="authLayout">
+            <section class="auth-intro" id="authIntro" aria-label="About CodeSense">
+              <div class="auth-brand"><span class="brandmark" aria-hidden="true">⋈</span> CodeSense</div>
+              <p>Review changes with the diff and test results in view.</p>
+              <ul>
+                <li>Browse GitHub pull requests</li>
+                <li>Check findings against the sandbox log</li>
+                <li>Listen to a briefing of the review</li>
+              </ul>
+            </section>
+            <article class="account auth-card" id="authCard">
+            <h1 id="authTitle">Sign in to CodeSense</h1>
+            <form id="authForm">
+              <label for="email">Email address</label
+              ><input
+                id="email"
+                type="email"
+                autocomplete="username"
+                placeholder="you@example.com"
+                required
+              />
+              <label for="password">Password</label>
+              <div class="password-field">
+                <input
+                  id="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  maxlength="256"
+                /><button id="reveal" type="button" aria-label="Show password">
+                  Show
+                </button>
+              </div>
+              <p id="passwordHint" hidden>Use at least 12 characters.</p>
+              <div class="auth-actions"><button id="login" class="primary" type="submit">
+                Sign in →
+              </button>
+              <button id="register" type="button" class="auth-switch">
+                Create an account
+              </button></div>
+            </form>
+            <div class="provider-actions">
+              <button id="googleLogin" type="button" disabled>Continue with Google</button>
+              <button id="githubLogin" type="button" disabled>Continue with GitHub</button>
+            </div>
+            <div id="identity" hidden>
+              <p id="signedEmail"></p>
+              <button id="logout">Sign out</button>
+            </div>
+            <output id="authFeedback" role="status"></output>
+          </article>
+          </div>
+          <article id="credentialCard" class="account" hidden>
+            <h2>GitHub settings</h2>
+            <p id="accountIds"></p>
+            <label for="credentialRepo">Repository (owner/name)</label><input id="credentialRepo" />
+            <label for="credentialToken">Personal access token</label>
+            <input id="credentialToken" type="password" autocomplete="new-password" />
+            <div class="actions"><button id="saveToken">Save token</button><button id="removeToken">Remove token</button></div>
+          </article>
+          <article id="oauthCard" class="account" hidden>
+            <h2>Sign-in providers</h2>
+            <label for="providerChoice">Provider</label><select id="providerChoice"><option value="github">GitHub</option><option value="google">Google</option></select>
+            <label for="oauthClient">OAuth client ID</label><input id="oauthClient" />
+            <label for="oauthSecret">OAuth client secret</label><input id="oauthSecret" type="password" autocomplete="new-password" />
+            <p id="callbackAddress"></p>
+            <div class="actions"><button id="saveProvider">Save provider</button><button id="removeProvider">Disable provider</button></div>
+          </article>
+          <article id="projectCard" class="account" hidden>
+            <h2>Project access</h2>
+            <label for="project">Active workspace</label
+            ><select id="project">
+              <option value="">Personal workspace</option></select
+            ><label for="projectName">New project name</label
+            ><input id="projectName" /><button id="createProject">
+              Create project</button
+            ><label for="memberEmail">Member email</label
+            ><input id="memberEmail" type="email" /><label for="memberRole"
+              >Role</label
+            ><select id="memberRole">
+              <option value="viewer">Viewer</option>
+              <option value="reviewer">Reviewer</option></select
+            ><button id="addMember">Save member</button>
+          </article>
+        </section>
+      </div>
+    </main>
+    <button id="chatLauncher" aria-controls="discussionDrawer" aria-expanded="false" aria-label="Open discussion" title="Open discussion" hidden>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H9l-5 3 1-5a8 8 0 1 1 16-6Z"/><path d="M8 11h2m2 0h2m2 0h1"/></svg>
+    </button>
+    <dialog id="discussionDrawer" aria-labelledby="chatTitle">
+      <div class="chat-heading"><h2 id="chatTitle">Review discussion</h2><button id="chatClose" aria-label="Close discussion" title="Close discussion">»</button></div>
+      <div class="chat-scroll">
+        <p id="chatHint">Open a review to ask about its findings.</p>
+        <a id="chatPickReview" href="#activity">Choose a review</a>
+        <div id="reply" aria-live="polite"></div>
+        <div id="chatPrompts" aria-label="Suggested questions">
+          <button>Summarize this review</button><button>Which finding should I fix first?</button><button>What did the sandbox verify?</button>
+        </div>
+      </div>
+      <div class="chat-footer">
+        <audio controls id="player" aria-label="Voice answer" hidden></audio>
+        <div id="draftVoice" hidden><label for="transcript">Edit voice transcript</label><textarea id="transcript" rows="2" maxlength="4000"></textarea><button id="sendTranscript">Send voice question</button></div>
+        <div class="chat-composer"><label for="question">Type a question</label><textarea id="question" rows="2" aria-label="Text question" placeholder="Ask about this review…"></textarea>
+          <div class="chat-tools"><button id="holdVoice" aria-label="Hold to record a voice question" title="Hold to record"><span class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Hold to ask</button>
+          <button id="ask" class="primary" aria-label="Send text question">Send ↑</button></div>
+        </div>
+        <p id="voiceStatus" role="status">Hold to record, then release to transcribe.</p>
+        <div id="recordingPreview" hidden><label for="recordedClip">Listen to your recording</label><audio id="recordedClip" controls></audio></div>
+        <meter id="micLevel" aria-label="Microphone level" min="0" max="1" value="0" hidden></meter>
+        <details><summary>Audio options</summary><button id="testAudio">Test audio</button><label for="audio">Upload recording</label><input id="audio" type="file" accept="audio/*"><button id="voice">Transcribe file</button></details>
+      </div>
+    </dialog>
+  </body>
+</html>

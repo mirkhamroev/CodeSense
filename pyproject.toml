@@ -1,0 +1,29 @@
+[project]
+name = "codesense"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "mirkhamroev", email = "xamrayevmironshoh4@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "boto3>=1.44.15",
+    "docker>=7.2.0",
+    "fastapi[standard]>=0.165.0",
+    "httpx>=0.29.0",
+    "langgraph>=1.2.24",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+    "pypdf>=7.2.0",
+    "redis>=8.2.0",
+    "sqlalchemy>=2.1.9",
+]
+
+[project.scripts]
+codesense = "codesense:main"
+
+[build-system]
+requires = ["uv_build>=0.12.8,<0.13.0"]
+build-backend = "uv_build"
